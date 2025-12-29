@@ -1,16 +1,15 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import AppLayout from '@/components/layout/AppLayout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Search, Plus, Music, Loader2 } from 'lucide-react';
+import { Search, Plus, ArrowLeft, Loader2 } from 'lucide-react';
 import StarRating from '@/components/ui/star-rating';
 
-interface Artist { id: string; name: string; country: string | null; }
+interface Artist { id: string; name: string; country: string | null; image_url: string | null; }
 
 const Tracker = () => {
   const { user } = useAuth();
@@ -69,71 +68,102 @@ const Tracker = () => {
   };
 
   return (
-    <AppLayout>
-      <div className="max-w-2xl mx-auto space-y-6">
-        <h1 className="text-3xl font-bold gradient-text">Track Concert</h1>
+    <div className="min-h-screen p-5 md:p-10">
+      <div className="max-w-2xl mx-auto">
+        <Link to="/dashboard" className="flex items-center gap-2 text-white/70 hover:text-white mb-6 transition-colors">
+          <ArrowLeft className="h-4 w-4" />
+          Back to Dashboard
+        </Link>
+
+        <h1 className="text-3xl md:text-4xl font-bold text-white mb-8 drop-shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
+          Track Concert
+        </h1>
         
         {!selectedArtist ? (
-          <Card className="glass-card">
-            <CardHeader><CardTitle>Find Artist</CardTitle></CardHeader>
-            <CardContent className="space-y-4">
+          <div className="glass-card p-6">
+            <h2 className="text-xl font-semibold text-white mb-4">Find Artist</h2>
+            <div className="space-y-4">
               <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search artists..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-10 bg-input" />
+                <Search className="absolute left-3 top-3 h-5 w-5 text-white/50" />
+                <Input 
+                  placeholder="Search artists..." 
+                  value={searchQuery} 
+                  onChange={(e) => setSearchQuery(e.target.value)} 
+                  className="pl-11 bg-white/10 border-white/30 text-white placeholder:text-white/50" 
+                />
               </div>
-              {searching && <Loader2 className="h-5 w-5 animate-spin mx-auto" />}
+              {searching && <div className="flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-white" /></div>}
               {artists.length > 0 && (
                 <div className="space-y-2">
                   {artists.map((artist) => (
-                    <button key={artist.id} onClick={() => setSelectedArtist(artist)} className="w-full text-left p-3 rounded-lg bg-secondary/50 hover:bg-secondary transition-colors">
-                      <p className="font-medium">{artist.name}</p>
-                      {artist.country && <p className="text-sm text-muted-foreground">{artist.country}</p>}
+                    <button 
+                      key={artist.id} 
+                      onClick={() => setSelectedArtist(artist)} 
+                      className="w-full text-left p-4 rounded-xl bg-white/10 hover:bg-white/20 transition-all flex items-center gap-4"
+                    >
+                      {artist.image_url && (
+                        <img src={artist.image_url} alt={artist.name} className="w-12 h-12 rounded-full object-cover" />
+                      )}
+                      <div>
+                        <p className="font-medium text-white">{artist.name}</p>
+                        {artist.country && <p className="text-sm text-white/60">{artist.country}</p>}
+                      </div>
                     </button>
                   ))}
                 </div>
               )}
               {searchQuery.length >= 2 && artists.length === 0 && !searching && (
-                <Button variant="outline" className="w-full" onClick={() => { setShowAddNew(true); setNewArtistName(searchQuery); }}>
+                <Button 
+                  variant="outline" 
+                  className="w-full bg-white/10 border-white/30 text-white hover:bg-white/20" 
+                  onClick={() => { setShowAddNew(true); setNewArtistName(searchQuery); }}
+                >
                   <Plus className="h-4 w-4 mr-2" /> Add "{searchQuery}" as new artist
                 </Button>
               )}
               {showAddNew && (
-                <div className="space-y-3 p-4 rounded-lg bg-secondary/30">
-                  <Input placeholder="Artist name" value={newArtistName} onChange={(e) => setNewArtistName(e.target.value)} className="bg-input" />
-                  <Input placeholder="Country (optional)" value={newArtistCountry} onChange={(e) => setNewArtistCountry(e.target.value)} className="bg-input" />
-                  <Button onClick={handleAddNewArtist} disabled={loading} className="w-full">{loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Add Artist'}</Button>
+                <div className="space-y-3 p-4 rounded-xl bg-white/5 border border-white/10">
+                  <Input placeholder="Artist name" value={newArtistName} onChange={(e) => setNewArtistName(e.target.value)} className="bg-white/10 border-white/30 text-white placeholder:text-white/50" />
+                  <Input placeholder="Country (optional)" value={newArtistCountry} onChange={(e) => setNewArtistCountry(e.target.value)} className="bg-white/10 border-white/30 text-white placeholder:text-white/50" />
+                  <Button onClick={handleAddNewArtist} disabled={loading} className="w-full bg-white text-[#212846] hover:bg-white/90">
+                    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Add Artist'}
+                  </Button>
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         ) : (
-          <Card className="glass-card">
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-lg bg-primary/20 flex items-center justify-center"><Music className="h-6 w-6 text-primary" /></div>
-                  <div><CardTitle>{selectedArtist.name}</CardTitle>{selectedArtist.country && <p className="text-sm text-muted-foreground">{selectedArtist.country}</p>}</div>
+          <div className="glass-card p-6">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-4">
+                {selectedArtist.image_url && (
+                  <img src={selectedArtist.image_url} alt={selectedArtist.name} className="w-16 h-16 rounded-full object-cover" />
+                )}
+                <div>
+                  <h2 className="text-xl font-semibold text-white">{selectedArtist.name}</h2>
+                  {selectedArtist.country && <p className="text-white/60">{selectedArtist.country}</p>}
                 </div>
-                <Button variant="ghost" size="sm" onClick={() => setSelectedArtist(null)}>Change</Button>
               </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
+              <Button variant="ghost" className="text-white/70 hover:text-white hover:bg-white/10" onClick={() => setSelectedArtist(null)}>Change</Button>
+            </div>
+
+            <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
-                <div><Label>Venue *</Label><Input value={venue} onChange={(e) => setVenue(e.target.value)} placeholder="Madison Square Garden" className="bg-input" /></div>
-                <div><Label>Date *</Label><Input type="date" value={concertDate} onChange={(e) => setConcertDate(e.target.value)} className="bg-input" /></div>
-                <div><Label>City *</Label><Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="New York" className="bg-input" /></div>
-                <div><Label>Country *</Label><Input value={country} onChange={(e) => setCountry(e.target.value)} placeholder="USA" className="bg-input" /></div>
+                <div><Label className="text-white">Venue *</Label><Input value={venue} onChange={(e) => setVenue(e.target.value)} placeholder="Madison Square Garden" className="bg-white/10 border-white/30 text-white placeholder:text-white/50" /></div>
+                <div><Label className="text-white">Date *</Label><Input type="date" value={concertDate} onChange={(e) => setConcertDate(e.target.value)} className="bg-white/10 border-white/30 text-white" /></div>
+                <div><Label className="text-white">City *</Label><Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="New York" className="bg-white/10 border-white/30 text-white placeholder:text-white/50" /></div>
+                <div><Label className="text-white">Country *</Label><Input value={country} onChange={(e) => setCountry(e.target.value)} placeholder="USA" className="bg-white/10 border-white/30 text-white placeholder:text-white/50" /></div>
               </div>
-              <div><Label>Rating</Label><div className="mt-2"><StarRating rating={rating} onRatingChange={setRating} /></div></div>
-              <div><Label>Notes (optional)</Label><Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Amazing show!" className="bg-input" /></div>
-              <Button onClick={handleLogConcert} disabled={loading} className="w-full bg-primary hover:bg-primary/90 neon-glow">
+              <div><Label className="text-white">Rating</Label><div className="mt-2"><StarRating rating={rating} onRatingChange={setRating} /></div></div>
+              <div><Label className="text-white">Notes (optional)</Label><Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Amazing show!" className="bg-white/10 border-white/30 text-white placeholder:text-white/50" /></div>
+              <Button onClick={handleLogConcert} disabled={loading} className="w-full bg-white text-[#212846] hover:bg-white/90 font-semibold py-6">
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Log Concert'}
               </Button>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         )}
       </div>
-    </AppLayout>
+    </div>
   );
 };
 

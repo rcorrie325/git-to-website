@@ -1,168 +1,165 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Music Artists Tracker - Dark Concert Theme
-   Design: Deep purples with electric accents, concert atmosphere
+/* Syncd - Music Artists Tracker
+   Original Theme: Deep blue to purple gradient with glassmorphism
 */
 
 @layer base {
   :root {
-    --background: 270 50% 4%;
-    --foreground: 270 10% 95%;
+    /* Core colors matching original */
+    --background: 230 40% 16%;
+    --foreground: 0 0% 100%;
 
-    --card: 270 40% 8%;
-    --card-foreground: 270 10% 95%;
+    --card: 230 40% 20%;
+    --card-foreground: 0 0% 100%;
 
-    --popover: 270 40% 10%;
-    --popover-foreground: 270 10% 95%;
+    --popover: 230 40% 18%;
+    --popover-foreground: 0 0% 100%;
 
-    --primary: 280 100% 65%;
-    --primary-foreground: 270 50% 4%;
+    --primary: 0 0% 100%;
+    --primary-foreground: 230 40% 16%;
 
-    --secondary: 270 30% 15%;
-    --secondary-foreground: 270 10% 90%;
+    --secondary: 0 0% 100%;
+    --secondary-foreground: 230 40% 16%;
 
-    --muted: 270 20% 12%;
-    --muted-foreground: 270 10% 55%;
+    --muted: 230 30% 25%;
+    --muted-foreground: 0 0% 70%;
 
-    --accent: 320 100% 60%;
-    --accent-foreground: 270 50% 4%;
+    --accent: 262 83% 52%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 85% 60%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 270 30% 18%;
-    --input: 270 30% 15%;
-    --ring: 280 100% 65%;
+    --border: 0 0% 100%;
+    --input: 230 30% 25%;
+    --ring: 262 83% 52%;
 
-    --radius: 0.75rem;
+    --radius: 0.5rem;
 
-    /* Custom music theme colors */
-    --neon-purple: 280 100% 65%;
-    --neon-pink: 320 100% 60%;
-    --neon-blue: 200 100% 60%;
-    --concert-dark: 270 50% 4%;
-    --stage-glow: 280 80% 50%;
-
-    /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(280 100% 65%), hsl(320 100% 60%));
-    --gradient-card: linear-gradient(180deg, hsl(270 40% 10%), hsl(270 40% 6%));
-    --gradient-hero: linear-gradient(135deg, hsl(270 50% 8%), hsl(280 60% 12%), hsl(270 50% 6%));
-
-    /* Shadows */
-    --shadow-glow: 0 0 40px hsl(280 100% 65% / 0.3);
-    --shadow-card: 0 8px 32px hsl(270 50% 2% / 0.5);
+    /* Original gradient colors */
+    --gradient-start: #212846;
+    --gradient-end: #6b46c1;
 
     /* Sidebar */
-    --sidebar-background: 270 40% 6%;
-    --sidebar-foreground: 270 10% 90%;
-    --sidebar-primary: 280 100% 65%;
-    --sidebar-primary-foreground: 270 50% 4%;
-    --sidebar-accent: 270 30% 12%;
-    --sidebar-accent-foreground: 270 10% 90%;
-    --sidebar-border: 270 30% 15%;
-    --sidebar-ring: 280 100% 65%;
+    --sidebar-background: 230 40% 14%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 0 0% 100%;
+    --sidebar-primary-foreground: 230 40% 16%;
+    --sidebar-accent: 230 30% 20%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 100%;
+    --sidebar-ring: 262 83% 52%;
   }
 
   .dark {
-    --background: 270 50% 4%;
-    --foreground: 270 10% 95%;
-    --card: 270 40% 8%;
-    --card-foreground: 270 10% 95%;
-    --popover: 270 40% 10%;
-    --popover-foreground: 270 10% 95%;
-    --primary: 280 100% 65%;
-    --primary-foreground: 270 50% 4%;
-    --secondary: 270 30% 15%;
-    --secondary-foreground: 270 10% 90%;
-    --muted: 270 20% 12%;
-    --muted-foreground: 270 10% 55%;
-    --accent: 320 100% 60%;
-    --accent-foreground: 270 50% 4%;
-    --destructive: 0 85% 60%;
+    --background: 230 40% 16%;
+    --foreground: 0 0% 100%;
+    --card: 230 40% 20%;
+    --card-foreground: 0 0% 100%;
+    --popover: 230 40% 18%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 0 0% 100%;
+    --primary-foreground: 230 40% 16%;
+    --secondary: 0 0% 100%;
+    --secondary-foreground: 230 40% 16%;
+    --muted: 230 30% 25%;
+    --muted-foreground: 0 0% 70%;
+    --accent: 262 83% 52%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 270 30% 18%;
-    --input: 270 30% 15%;
-    --ring: 280 100% 65%;
+    --border: 0 0% 100%;
+    --input: 230 30% 25%;
+    --ring: 262 83% 52%;
   }
 }
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-border/20;
   }
 
   body {
-    @apply bg-background text-foreground font-sans antialiased;
-    font-family: 'Outfit', sans-serif;
-  }
-
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Outfit', sans-serif;
-    font-weight: 700;
-  }
-
-  .font-mono {
-    font-family: 'Space Mono', monospace;
+    @apply text-foreground antialiased;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+      'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+    min-height: 100vh;
   }
 }
 
 @layer components {
+  /* Glassmorphism card matching original */
   .glass-card {
-    @apply bg-card/50 backdrop-blur-xl border border-border/50 rounded-xl;
-    box-shadow: var(--shadow-card);
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
   }
 
-  .neon-glow {
-    box-shadow: var(--shadow-glow);
+  .glass-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
   }
 
-  .gradient-text {
-    background: var(--gradient-primary);
+  /* Primary button - white background */
+  .btn-primary {
+    @apply bg-white text-[#212846] font-semibold;
+    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 255, 255, 0.3);
+  }
+
+  /* Secondary button - transparent with border */
+  .btn-secondary {
+    @apply bg-transparent text-white border-2 border-white;
+  }
+
+  .btn-secondary:hover {
+    @apply bg-white/10;
+    transform: translateY(-2px);
+  }
+
+  /* Stat card number gradient */
+  .stat-number {
+    background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
-  .hero-gradient {
-    background: var(--gradient-hero);
-  }
-
-  .concert-pattern {
-    background-image: 
-      radial-gradient(circle at 20% 50%, hsl(280 100% 65% / 0.1) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, hsl(320 100% 60% / 0.08) 0%, transparent 40%),
-      radial-gradient(circle at 40% 80%, hsl(200 100% 60% / 0.05) 0%, transparent 40%);
-  }
-
+  /* Star rating */
   .rating-star {
-    @apply text-accent transition-all duration-200;
+    @apply text-yellow-400 transition-all duration-200;
   }
 
   .rating-star:hover {
     @apply scale-110;
-    filter: drop-shadow(0 0 8px hsl(320 100% 60% / 0.6));
+    filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.6));
   }
 }
 
 @layer utilities {
-  .animate-pulse-slow {
-    animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
-
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
-  }
-
-  @keyframes float {
-    0%, 100% {
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
       transform: translateY(0);
     }
-    50% {
-      transform: translateY(-10px);
-    }
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.8s ease-in forwards;
   }
 }
