@@ -80,13 +80,6 @@ const Landing = () => {
               Get Started
             </Button>
           </div>
-
-          {/* Scroll indicator */}
-          <div className="mt-16 animate-bounce">
-            <div className="w-6 h-10 rounded-full border-2 border-white/30 mx-auto flex items-start justify-center p-2">
-              <div className="w-1 h-2 bg-white/50 rounded-full" />
-            </div>
-          </div>
         </div>
       </section>
 
