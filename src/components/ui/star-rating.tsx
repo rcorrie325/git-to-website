@@ -46,8 +46,8 @@ const StarRating = ({
             className={cn(
               sizeClasses[size],
               value <= rating
-                ? 'fill-accent text-accent drop-shadow-[0_0_4px_hsl(320_100%_60%/0.5)]'
-                : 'text-muted-foreground/30'
+                ? 'fill-yellow-400 text-yellow-400 drop-shadow-[0_0_4px_rgba(250,204,21,0.5)]'
+                : 'text-white/30'
             )}
           />
         </button>

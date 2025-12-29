@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import AppLayout from '@/components/layout/AppLayout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Music, Star, MapPin, Calendar, Plus, TrendingUp } from 'lucide-react';
+import { Music, Star, MapPin, Calendar, LogOut, Settings, Plus } from 'lucide-react';
 import StarRating from '@/components/ui/star-rating';
 
 interface ConcertStats {
@@ -22,13 +20,12 @@ interface RecentConcert {
   country: string;
   concert_date: string;
   rating: number | null;
-  artist: {
-    name: string;
-  };
+  artist: { name: string };
 }
 
 const Dashboard = () => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const [stats, setStats] = useState<ConcertStats>({
     totalConcerts: 0,
     uniqueArtists: 0,
@@ -36,7 +33,6 @@ const Dashboard = () => {
     avgRating: 0,
   });
   const [recentConcerts, setRecentConcerts] = useState<RecentConcert[]>([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (user) {
@@ -66,21 +62,12 @@ const Dashboard = () => {
         avgRating: Math.round(avgRating * 10) / 10,
       });
     }
-    setLoading(false);
   };
 
   const fetchRecentConcerts = async () => {
     const { data } = await supabase
       .from('user_artist_tracking')
-      .select(`
-        id,
-        venue,
-        city,
-        country,
-        concert_date,
-        rating,
-        artist:artists(name)
-      `)
+      .select(`id, venue, city, country, concert_date, rating, artist:artists(name)`)
       .eq('user_id', user!.id)
       .order('concert_date', { ascending: false })
       .limit(5);
@@ -90,128 +77,126 @@ const Dashboard = () => {
     }
   };
 
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/');
+  };
+
   const statCards = [
-    {
-      title: 'Concerts Attended',
-      value: stats.totalConcerts,
-      icon: Music,
-      color: 'text-primary',
-      bgColor: 'bg-primary/20',
-    },
-    {
-      title: 'Unique Artists',
-      value: stats.uniqueArtists,
-      icon: Star,
-      color: 'text-accent',
-      bgColor: 'bg-accent/20',
-    },
-    {
-      title: 'Countries Visited',
-      value: stats.uniqueCountries,
-      icon: MapPin,
-      color: 'text-neon-blue',
-      bgColor: 'bg-neon-blue/20',
-    },
-    {
-      title: 'Avg Rating',
-      value: stats.avgRating || '-',
-      icon: TrendingUp,
-      color: 'text-primary',
-      bgColor: 'bg-primary/20',
-    },
+    { title: 'Concerts Attended', value: stats.totalConcerts, icon: Music },
+    { title: 'Unique Artists', value: stats.uniqueArtists, icon: Star },
+    { title: 'Countries Visited', value: stats.uniqueCountries, icon: MapPin },
+    { title: 'Avg Rating', value: stats.avgRating || '-', icon: Calendar },
   ];
 
   return (
-    <AppLayout>
-      <div className="space-y-8">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold gradient-text">Dashboard</h1>
-            <p className="text-muted-foreground mt-1">Your concert journey at a glance</p>
+    <div className="min-h-screen p-5 md:p-10">
+      {/* Header */}
+      <header className="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-5 mb-10">
+        <h1 className="text-3xl md:text-4xl font-bold text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
+          Dashboard
+        </h1>
+        <div className="flex gap-3">
+          <Link to="/settings">
+            <Button
+              variant="outline"
+              className="bg-white/10 border-2 border-white/30 text-white hover:bg-white/20 hover:border-white/50 backdrop-blur-sm hover:-translate-y-0.5 transition-all"
+            >
+              <Settings className="h-4 w-4 mr-2" />
+              Settings
+            </Button>
+          </Link>
+          <Button
+            onClick={handleSignOut}
+            variant="outline"
+            className="bg-white/10 border-2 border-white/30 text-white hover:bg-white/20 hover:border-white/50 backdrop-blur-sm hover:-translate-y-0.5 transition-all"
+          >
+            <LogOut className="h-4 w-4 mr-2" />
+            Logout
+          </Button>
+        </div>
+      </header>
+
+      {/* Stats Grid */}
+      <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+        {statCards.map((stat) => (
+          <div key={stat.title} className="glass-card p-8 text-center">
+            <div className="text-5xl font-bold mb-2 stat-number">{stat.value}</div>
+            <div className="text-white/80 text-sm uppercase tracking-wider">{stat.title}</div>
           </div>
-          <Link to="/tracker">
-            <Button className="bg-primary hover:bg-primary/90 neon-glow">
-              <Plus className="h-4 w-4 mr-2" />
-              Log Concert
+        ))}
+      </div>
+
+      {/* Quick Actions */}
+      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <Link to="/tracker" className="block">
+          <div className="glass-card p-6 text-center cursor-pointer">
+            <Plus className="h-8 w-8 mx-auto mb-3 text-white" />
+            <h3 className="text-lg font-semibold text-white">Track Concert</h3>
+            <p className="text-white/60 text-sm mt-1">Log a new concert experience</p>
+          </div>
+        </Link>
+        <Link to="/my-artists" className="block">
+          <div className="glass-card p-6 text-center cursor-pointer">
+            <Music className="h-8 w-8 mx-auto mb-3 text-white" />
+            <h3 className="text-lg font-semibold text-white">My Artists</h3>
+            <p className="text-white/60 text-sm mt-1">View all your concerts</p>
+          </div>
+        </Link>
+        <Link to="/settings" className="block">
+          <div className="glass-card p-6 text-center cursor-pointer">
+            <Settings className="h-8 w-8 mx-auto mb-3 text-white" />
+            <h3 className="text-lg font-semibold text-white">Settings</h3>
+            <p className="text-white/60 text-sm mt-1">Manage your account</p>
+          </div>
+        </Link>
+      </div>
+
+      {/* Recent Concerts */}
+      <div className="max-w-6xl mx-auto">
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="text-2xl font-bold text-white">Recent Concerts</h2>
+          <Link to="/my-artists">
+            <Button variant="ghost" className="text-white/70 hover:text-white hover:bg-white/10">
+              View All
             </Button>
           </Link>
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {statCards.map((stat) => (
-            <Card key={stat.title} className="glass-card border-border/50">
-              <CardContent className="pt-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">{stat.title}</p>
-                    <p className="text-3xl font-bold mt-1">{stat.value}</p>
-                  </div>
-                  <div className={`w-12 h-12 rounded-lg ${stat.bgColor} flex items-center justify-center`}>
-                    <stat.icon className={`h-6 w-6 ${stat.color}`} />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        {/* Recent Concerts */}
-        <Card className="glass-card border-border/50">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-primary" />
-              Recent Concerts
-            </CardTitle>
-            <Link to="/my-artists">
-              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-primary">
-                View All
+        {recentConcerts.length === 0 ? (
+          <div className="glass-card p-12 text-center">
+            <Music className="h-16 w-16 mx-auto mb-4 text-white/30" />
+            <p className="text-white/60 text-lg">No concerts logged yet</p>
+            <Link to="/tracker">
+              <Button className="mt-4 bg-white text-[#212846] hover:bg-white/90">
+                Log Your First Concert
               </Button>
             </Link>
-          </CardHeader>
-          <CardContent>
-            {recentConcerts.length === 0 ? (
-              <div className="text-center py-8">
-                <Music className="h-12 w-12 text-muted-foreground/30 mx-auto mb-4" />
-                <p className="text-muted-foreground">No concerts logged yet</p>
-                <Link to="/tracker">
-                  <Button className="mt-4" variant="outline">
-                    Log Your First Concert
-                  </Button>
-                </Link>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {recentConcerts.map((concert) => (
+              <div key={concert.id} className="glass-card p-5 flex items-center justify-between">
+                <div>
+                  <p className="text-lg font-semibold text-white">{concert.artist.name}</p>
+                  <p className="text-white/70 text-sm">
+                    {concert.venue} • {concert.city}, {concert.country}
+                  </p>
+                  <p className="text-white/50 text-xs mt-1">
+                    {new Date(concert.concert_date).toLocaleDateString('en-US', {
+                      year: 'numeric',
+                      month: 'long',
+                      day: 'numeric',
+                    })}
+                  </p>
+                </div>
+                {concert.rating && <StarRating rating={concert.rating} size="sm" readonly />}
               </div>
-            ) : (
-              <div className="space-y-4">
-                {recentConcerts.map((concert) => (
-                  <div
-                    key={concert.id}
-                    className="flex items-center justify-between p-4 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors"
-                  >
-                    <div className="flex-1">
-                      <p className="font-semibold">{concert.artist.name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {concert.venue} • {concert.city}, {concert.country}
-                      </p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {new Date(concert.concert_date).toLocaleDateString('en-US', {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric',
-                        })}
-                      </p>
-                    </div>
-                    {concert.rating && (
-                      <StarRating rating={concert.rating} size="sm" readonly />
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+            ))}
+          </div>
+        )}
       </div>
-    </AppLayout>
+    </div>
   );
 };
 
