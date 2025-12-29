@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, ArrowLeft } from 'lucide-react';
+import { Loader2, ArrowLeft, Music, Star, BarChart3, Mail, Lock, User } from 'lucide-react';
 import { z } from 'zod';
 
 const emailSchema = z.string().email('Please enter a valid email address');
@@ -95,116 +95,200 @@ const Auth = () => {
     }
   };
 
+  const features = [
+    {
+      icon: Music,
+      title: 'Track Your Concerts',
+      description: 'Log every show you attend with venue, date, and artist details',
+    },
+    {
+      icon: Star,
+      title: 'Rate Experiences',
+      description: 'Give each concert a rating and add personal notes',
+    },
+    {
+      icon: BarChart3,
+      title: 'Discover Your Stats',
+      description: 'See your concert history, favorite artists, and more',
+    },
+  ];
+
   return (
-    <div className="min-h-screen flex items-center justify-center p-5">
-      <div className="w-full max-w-md animate-fade-in">
-        <Link to="/" className="flex items-center gap-2 text-white/70 hover:text-white mb-6 transition-colors">
+    <div className="min-h-screen flex items-center justify-center p-5 relative overflow-hidden">
+      {/* Decorative background elements */}
+      <div className="absolute top-20 left-10 w-72 h-72 bg-purple-500/20 rounded-full blur-3xl" />
+      <div className="absolute bottom-20 right-10 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-500/10 rounded-full blur-3xl" />
+
+      <div className="w-full max-w-5xl animate-fade-in relative z-10">
+        <Link to="/" className="flex items-center gap-2 text-white/70 hover:text-white mb-8 transition-colors">
           <ArrowLeft className="h-4 w-4" />
           Back to home
         </Link>
 
-        <div className="glass-card p-8">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-white mb-2">
-              {isSignUp ? 'Create Account' : 'Welcome Back'}
-            </h1>
-            <p className="text-white/70">
-              {isSignUp
-                ? 'Start tracking your concert experiences'
-                : 'Sign in to your Syncd account'}
-            </p>
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+          {/* Left side - Branding & Features */}
+          <div className="space-y-8">
+            {/* Logo and tagline */}
+            <div className="space-y-4">
+              <h1 className="text-5xl lg:text-6xl font-bold text-white tracking-tight">
+                Syncd
+              </h1>
+              <p className="text-xl text-white/70 max-w-md">
+                Your personal concert diary. Track, rate, and relive your live music experiences.
+              </p>
+            </div>
+
+            {/* Feature cards */}
+            <div className="space-y-4">
+              {features.map((feature, index) => (
+                <div
+                  key={index}
+                  className="glass-card p-4 flex items-start gap-4 hover:bg-white/15 transition-colors"
+                >
+                  <div className="p-2 rounded-lg bg-white/10">
+                    <feature.icon className="h-5 w-5 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-white">{feature.title}</h3>
+                    <p className="text-sm text-white/60">{feature.description}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Social proof */}
+            <div className="hidden lg:block pt-4">
+              <p className="text-white/50 text-sm italic">
+                "Finally, a simple way to remember all the amazing shows I've been to."
+              </p>
+              <p className="text-white/40 text-xs mt-2">— Concert enthusiast</p>
+            </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {isSignUp && (
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="firstName" className="text-white">First Name</Label>
+          {/* Right side - Auth Form */}
+          <div className="glass-card p-8">
+            <div className="text-center mb-8">
+              <h2 className="text-2xl font-bold text-white mb-2">
+                {isSignUp ? 'Create Account' : 'Welcome Back'}
+              </h2>
+              <p className="text-white/70">
+                {isSignUp
+                  ? 'Start tracking your concert experiences'
+                  : 'Sign in to your Syncd account'}
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {isSignUp && (
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="firstName" className="text-white">First Name</Label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
+                      <Input
+                        id="firstName"
+                        placeholder="John"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        className="bg-white/10 border-white/30 text-white placeholder:text-white/50 pl-10"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="lastName" className="text-white">Last Name</Label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
+                      <Input
+                        id="lastName"
+                        placeholder="Doe"
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        className="bg-white/10 border-white/30 text-white placeholder:text-white/50 pl-10"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-white">Email</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
                   <Input
-                    id="firstName"
-                    placeholder="John"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    className="bg-white/10 border-white/30 text-white placeholder:text-white/50"
+                    id="email"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setErrors({ ...errors, email: undefined });
+                    }}
+                    className="bg-white/10 border-white/30 text-white placeholder:text-white/50 pl-10"
+                    required
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="lastName" className="text-white">Last Name</Label>
-                  <Input
-                    id="lastName"
-                    placeholder="Doe"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    className="bg-white/10 border-white/30 text-white placeholder:text-white/50"
-                  />
-                </div>
+                {errors.email && (
+                  <p className="text-sm text-red-400">{errors.email}</p>
+                )}
               </div>
-            )}
 
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-white">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="you@example.com"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setErrors({ ...errors, email: undefined });
-                }}
-                className="bg-white/10 border-white/30 text-white placeholder:text-white/50"
-                required
-              />
-              {errors.email && (
-                <p className="text-sm text-red-400">{errors.email}</p>
-              )}
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-white">Password</Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
+                  <Input
+                    id="password"
+                    type="password"
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      setErrors({ ...errors, password: undefined });
+                    }}
+                    className="bg-white/10 border-white/30 text-white placeholder:text-white/50 pl-10"
+                    required
+                  />
+                </div>
+                {errors.password && (
+                  <p className="text-sm text-red-400">{errors.password}</p>
+                )}
+              </div>
+
+              <Button
+                type="submit"
+                className="w-full bg-white text-[#212846] hover:bg-white/90 font-semibold py-6 rounded-lg shadow-[0_4px_15px_rgba(255,255,255,0.2)] hover:shadow-[0_6px_20px_rgba(255,255,255,0.3)] hover:-translate-y-0.5 transition-all mt-6"
+                disabled={loading}
+              >
+                {loading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : isSignUp ? (
+                  'Create Account'
+                ) : (
+                  'Sign In'
+                )}
+              </Button>
+            </form>
+
+            <div className="mt-6 text-center">
+              <button
+                type="button"
+                onClick={() => setIsSignUp(!isSignUp)}
+                className="text-sm text-white/70 hover:text-white transition-colors"
+              >
+                {isSignUp
+                  ? 'Already have an account? Sign in'
+                  : "Don't have an account? Sign up"}
+              </button>
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-white">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  setErrors({ ...errors, password: undefined });
-                }}
-                className="bg-white/10 border-white/30 text-white placeholder:text-white/50"
-                required
-              />
-              {errors.password && (
-                <p className="text-sm text-red-400">{errors.password}</p>
-              )}
-            </div>
-
-            <Button
-              type="submit"
-              className="w-full bg-white text-[#212846] hover:bg-white/90 font-semibold py-6 rounded-lg shadow-[0_4px_15px_rgba(255,255,255,0.2)] hover:shadow-[0_6px_20px_rgba(255,255,255,0.3)] hover:-translate-y-0.5 transition-all"
-              disabled={loading}
-            >
-              {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : isSignUp ? (
-                'Create Account'
-              ) : (
-                'Sign In'
-              )}
-            </Button>
-          </form>
-
-          <div className="mt-6 text-center">
-            <button
-              type="button"
-              onClick={() => setIsSignUp(!isSignUp)}
-              className="text-sm text-white/70 hover:text-white transition-colors"
-            >
-              {isSignUp
-                ? 'Already have an account? Sign in'
-                : "Don't have an account? Sign up"}
-            </button>
           </div>
+        </div>
+
+        {/* Mobile social proof */}
+        <div className="lg:hidden text-center mt-8">
+          <p className="text-white/50 text-sm italic">
+            "Finally, a simple way to remember all the amazing shows I've been to."
+          </p>
         </div>
       </div>
     </div>
