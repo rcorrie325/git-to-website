@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
-import { Music, Star, MapPin, Calendar, LogOut, Settings, Plus } from 'lucide-react';
+import { Music, Star, MapPin, Calendar, LogOut, Settings, Plus, Globe } from 'lucide-react';
 import StarRating from '@/components/ui/star-rating';
 
 interface ConcertStats {
@@ -128,7 +128,7 @@ const Dashboard = () => {
       </div>
 
       {/* Quick Actions */}
-      <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+      <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
         <Link to="/tracker" className="block">
           <div className="glass-card p-6 text-center cursor-pointer">
             <Plus className="h-8 w-8 mx-auto mb-3 text-white" />
@@ -139,8 +139,15 @@ const Dashboard = () => {
         <Link to="/my-artists" className="block">
           <div className="glass-card p-6 text-center cursor-pointer">
             <Music className="h-8 w-8 mx-auto mb-3 text-white" />
-            <h3 className="text-lg font-semibold text-white">My Artists</h3>
-            <p className="text-white/60 text-sm mt-1">View all your concerts</p>
+            <h3 className="text-lg font-semibold text-white">My Concerts</h3>
+            <p className="text-white/60 text-sm mt-1">View your logged concerts</p>
+          </div>
+        </Link>
+        <Link to="/discover" className="block">
+          <div className="glass-card p-6 text-center cursor-pointer">
+            <Globe className="h-8 w-8 mx-auto mb-3 text-white" />
+            <h3 className="text-lg font-semibold text-white">Discover</h3>
+            <p className="text-white/60 text-sm mt-1">Explore community concerts</p>
           </div>
         </Link>
         <Link to="/settings" className="block">
