@@ -46,21 +46,27 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          image_url: string | null
           name: string
+          spotify_id: string | null
         }
         Insert: {
           country?: string | null
           created_at?: string
           created_by?: string | null
           id?: string
+          image_url?: string | null
           name: string
+          spotify_id?: string | null
         }
         Update: {
           country?: string | null
           created_at?: string
           created_by?: string | null
           id?: string
+          image_url?: string | null
           name?: string
+          spotify_id?: string | null
         }
         Relationships: []
       }
