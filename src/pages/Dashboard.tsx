@@ -84,7 +84,7 @@ const Dashboard = () => {
 
   const statCards = [
     { title: 'Concerts Attended', value: stats.totalConcerts, icon: Music },
-    { title: 'Unique Artists', value: stats.uniqueArtists, icon: Star },
+    { title: 'Artists Seen', value: stats.uniqueArtists, icon: Star },
     { title: 'Countries Visited', value: stats.uniqueCountries, icon: MapPin },
     { title: 'Avg Rating', value: stats.avgRating || '-', icon: Calendar },
   ];
