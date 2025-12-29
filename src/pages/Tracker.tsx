@@ -9,7 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Search, Plus, ArrowLeft, Loader2 } from 'lucide-react';
 import StarRating from '@/components/ui/star-rating';
 
-interface Artist { id: string; name: string; country: string | null; image_url: string | null; }
+interface Artist { id: string; name: string; country: string | null; image_url: string | null; genres?: string[]; }
 
 const Tracker = () => {
   const { user } = useAuth();
@@ -39,8 +39,22 @@ const Tracker = () => {
 
   const searchArtists = async () => {
     setSearching(true);
-    const { data } = await supabase.from('artists').select('*').ilike('name', `%${searchQuery}%`).limit(10);
-    setArtists(data || []);
+    const { data: artistsData } = await supabase.from('artists').select('*').ilike('name', `%${searchQuery}%`).limit(10);
+    
+    if (artistsData && artistsData.length > 0) {
+      // Fetch genres for all found artists
+      const artistIds = artistsData.map(a => a.id);
+      const { data: genresData } = await supabase.from('artist_genres').select('artist_id, genre').in('artist_id', artistIds);
+      
+      // Map genres to artists
+      const artistsWithGenres = artistsData.map(artist => ({
+        ...artist,
+        genres: genresData?.filter(g => g.artist_id === artist.id).map(g => g.genre) || []
+      }));
+      setArtists(artistsWithGenres);
+    } else {
+      setArtists([]);
+    }
     setSearching(false);
   };
 
@@ -104,9 +118,18 @@ const Tracker = () => {
                       {artist.image_url && (
                         <img src={artist.image_url} alt={artist.name} className="w-12 h-12 rounded-full object-cover" />
                       )}
-                      <div>
+                      <div className="flex-1 min-w-0">
                         <p className="font-medium text-white">{artist.name}</p>
-                        {artist.country && <p className="text-sm text-white/60">{artist.country}</p>}
+                        {artist.genres && artist.genres.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {artist.genres.slice(0, 2).map((genre) => (
+                              <span key={genre} className="text-xs px-2 py-0.5 rounded-full bg-white/20 text-white/80">
+                                {genre}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        {artist.country && <p className="text-sm text-white/60 mt-1">{artist.country}</p>}
                       </div>
                     </button>
                   ))}
