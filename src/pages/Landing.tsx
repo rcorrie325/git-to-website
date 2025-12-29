@@ -38,11 +38,6 @@ const Landing = () => {
     },
   ];
 
-  const stats = [
-    { value: '10K+', label: 'Concerts Tracked' },
-    { value: '5K+', label: 'Artists' },
-    { value: '50+', label: 'Countries' },
-  ];
 
   return (
     <div className="min-h-screen relative overflow-hidden">
@@ -69,16 +64,6 @@ const Landing = () => {
             Track, rate, and relive every live music experience. 
             Never forget an amazing show again.
           </p>
-
-          {/* Stats */}
-          <div className="flex justify-center gap-8 md:gap-12 mb-12">
-            {stats.map((stat, index) => (
-              <div key={index} className="text-center">
-                <div className="text-3xl md:text-4xl font-bold text-white">{stat.value}</div>
-                <div className="text-sm text-white/60">{stat.label}</div>
-              </div>
-            ))}
-          </div>
 
           <div className="flex gap-4 md:gap-6 justify-center flex-wrap">
             <Button
