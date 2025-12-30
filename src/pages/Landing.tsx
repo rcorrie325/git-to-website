@@ -57,7 +57,7 @@ const Landing = () => {
           </div>
           
           <h1 className="text-6xl md:text-7xl lg:text-8xl font-bold mb-6 drop-shadow-[0_4px_20px_rgba(0,0,0,0.3)] tracking-tight">
-            Syncd
+            Encore
           </h1>
           
           <p className="text-xl md:text-2xl mb-8 text-white/80 font-light max-w-2xl mx-auto">
@@ -136,7 +136,7 @@ const Landing = () => {
       <footer className="py-8 px-5 relative z-10 border-t border-white/10">
         <div className="max-w-6xl mx-auto text-center">
           <p className="text-white/40 text-sm">
-            © 2024 Syncd. Track your live music journey.
+            © 2024 Encore. Track your live music journey.
           </p>
         </div>
       </footer>

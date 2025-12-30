@@ -150,7 +150,7 @@ const Auth = () => {
             {/* Logo and tagline */}
             <div className="space-y-4">
               <h1 className="text-5xl lg:text-6xl font-bold text-white tracking-tight">
-                Syncd
+                Encore
               </h1>
               <p className="text-xl text-white/70 max-w-md">
                 Your personal concert diary. Track, rate, and relive your live music experiences.
@@ -195,7 +195,7 @@ const Auth = () => {
                   ? 'Enter your email to receive a reset link'
                   : isSignUp
                   ? 'Start tracking your concert experiences'
-                  : 'Sign in to your Syncd account'}
+                  : 'Sign in to your Encore account'}
               </p>
             </div>
 

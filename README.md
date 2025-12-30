@@ -1,4 +1,4 @@
-# Syncd 🎵
+# Encore 🎵
 
 **Your Personal Concert Diary** — A full-stack web application for tracking, rating, and discovering live music experiences.
 
@@ -23,7 +23,7 @@ Experience the app without creating an account:
 
 ## 📖 About
 
-Syncd is a concert tracking application that allows music enthusiasts to:
+Encore is a concert tracking application that allows music enthusiasts to:
 
 - **Log concerts** they've attended with details like venue, location, date, and personal ratings
 - **Build a personal concert history** with statistics and insights
@@ -182,7 +182,7 @@ Syncd is a concert tracking application that allows music enthusiasts to:
 ```bash
 # Clone the repository
 git clone <repository-url>
-cd syncd
+cd encore
 
 # Install dependencies
 npm install
