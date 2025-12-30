@@ -98,7 +98,7 @@ const MyArtists = () => {
             />
           </div>
           <div className="flex flex-wrap gap-2">
-            {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((r) => (
+            {[5, 4, 3, 2, 1].map((r) => (
               <button
                 key={r}
                 onClick={() => toggleRating(r)}

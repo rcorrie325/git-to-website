@@ -24,7 +24,7 @@ const Tracker = () => {
   const [city, setCity] = useState('');
   const [country, setCountry] = useState('');
   const [concertDate, setConcertDate] = useState('');
-  const [rating, setRating] = useState(7);
+  const [rating, setRating] = useState(3);
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -76,7 +76,7 @@ const Tracker = () => {
     if (error) { toast({ title: 'Error', description: error.message, variant: 'destructive' }); }
     else {
       toast({ title: 'Concert logged!', description: `${selectedArtist.name} at ${venue}` });
-      setSelectedArtist(null); setVenue(''); setCity(''); setCountry(''); setConcertDate(''); setRating(7); setNotes(''); setSearchQuery('');
+      setSelectedArtist(null); setVenue(''); setCity(''); setCountry(''); setConcertDate(''); setRating(3); setNotes(''); setSearchQuery('');
     }
     setLoading(false);
   };
