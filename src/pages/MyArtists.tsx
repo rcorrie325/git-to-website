@@ -25,7 +25,7 @@ const MyArtists = () => {
   const [filtered, setFiltered] = useState<Concert[]>([]);
   const [search, setSearch] = useState('');
   const [countryFilter, setCountryFilter] = useState('all');
-  const [ratingFilter, setRatingFilter] = useState('all');
+  const [selectedRatings, setSelectedRatings] = useState<(number | 'none')[]>([]);
   const [countries, setCountries] = useState<string[]>([]);
 
   useEffect(() => {
@@ -44,15 +44,20 @@ const MyArtists = () => {
     if (countryFilter !== 'all') {
       result = result.filter((c) => c.country === countryFilter);
     }
-    if (ratingFilter !== 'all') {
-      if (ratingFilter === 'none') {
-        result = result.filter((c) => c.rating === null);
-      } else {
-        result = result.filter((c) => c.rating === parseInt(ratingFilter));
-      }
+    if (selectedRatings.length > 0) {
+      result = result.filter((c) => {
+        if (c.rating === null) return selectedRatings.includes('none');
+        return selectedRatings.includes(c.rating);
+      });
     }
     setFiltered(result);
-  }, [search, countryFilter, ratingFilter, concerts]);
+  }, [search, countryFilter, selectedRatings, concerts]);
+
+  const toggleRating = (rating: number | 'none') => {
+    setSelectedRatings((prev) =>
+      prev.includes(rating) ? prev.filter((r) => r !== rating) : [...prev, rating]
+    );
+  };
 
   const fetchConcerts = async () => {
     const { data } = await supabase
@@ -92,20 +97,39 @@ const MyArtists = () => {
               className="pl-11 bg-white/10 border-white/30 text-white placeholder:text-white/50"
             />
           </div>
-          <Select value={ratingFilter} onValueChange={setRatingFilter}>
-            <SelectTrigger className="w-full sm:w-40 bg-white/10 border-white/30 text-white">
-              <SelectValue placeholder="Rating" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Ratings</SelectItem>
-              {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((r) => (
-                <SelectItem key={r} value={r.toString()}>
-                  {r} Stars
-                </SelectItem>
-              ))}
-              <SelectItem value="none">No Rating</SelectItem>
-            </SelectContent>
-          </Select>
+          <div className="flex flex-wrap gap-2">
+            {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((r) => (
+              <button
+                key={r}
+                onClick={() => toggleRating(r)}
+                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+                  selectedRatings.includes(r)
+                    ? 'bg-white text-[#212846]'
+                    : 'bg-white/10 text-white/70 border border-white/30 hover:bg-white/20'
+                }`}
+              >
+                {r}
+              </button>
+            ))}
+            <button
+              onClick={() => toggleRating('none')}
+              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+                selectedRatings.includes('none')
+                  ? 'bg-white text-[#212846]'
+                  : 'bg-white/10 text-white/70 border border-white/30 hover:bg-white/20'
+              }`}
+            >
+              No Rating
+            </button>
+            {selectedRatings.length > 0 && (
+              <button
+                onClick={() => setSelectedRatings([])}
+                className="px-3 py-1.5 rounded-full text-sm font-medium bg-red-500/20 text-red-300 border border-red-500/30 hover:bg-red-500/30 transition-all"
+              >
+                Clear
+              </button>
+            )}
+          </div>
           <Select value={countryFilter} onValueChange={setCountryFilter}>
             <SelectTrigger className="w-full sm:w-48 bg-white/10 border-white/30 text-white">
               <SelectValue placeholder="Country" />
