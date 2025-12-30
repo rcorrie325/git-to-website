@@ -91,17 +91,6 @@ Experience the app without creating an account:
 
 ---
 
-## 📖 About
-
-Encore is a concert tracking application that allows music enthusiasts to:
-
-- **Log concerts** they've attended with details like venue, location, date, and personal ratings
-- **Build a personal concert history** with statistics and insights
-- **Discover** what concerts other users in the community have attended
-- **Track artists** across multiple performances and locations
-
----
-
 ## ✨ Features
 
 ### Authentication & User Management
