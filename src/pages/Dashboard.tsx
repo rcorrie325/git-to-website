@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
-import { Music, Star, MapPin, Calendar, LogOut, Settings, Plus, Globe } from 'lucide-react';
+import { Music, Users, Globe, Star, LogOut, Settings, Compass, ListMusic } from 'lucide-react';
 import StarRating from '@/components/ui/star-rating';
 
 interface ConcertStats {
   totalConcerts: number;
   uniqueArtists: number;
-  uniqueCountries: number;
+  countries: number;
   avgRating: number;
 }
 
@@ -20,45 +20,39 @@ interface CommunityConcert {
   country: string;
   concert_date: string;
   rating: number | null;
-  user_id: string;
-  artist: { name: string };
-  profile: { first_name: string | null; nickname: string | null } | null;
+  artist: { name: string; image_url: string | null };
+  profile: { nickname: string | null; first_name: string | null } | null;
 }
 
 const Dashboard = () => {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
-  const [stats, setStats] = useState<ConcertStats>({
-    totalConcerts: 0,
-    uniqueArtists: 0,
-    uniqueCountries: 0,
-    avgRating: 0,
-  });
-  const [concerts, setConcerts] = useState<CommunityConcert[]>([]);
-  const [filteredConcerts, setFilteredConcerts] = useState<CommunityConcert[]>([]);
+  const [stats, setStats] = useState<ConcertStats>({ totalConcerts: 0, uniqueArtists: 0, countries: 0, avgRating: 0 });
+  const [myRecentConcerts, setMyRecentConcerts] = useState<CommunityConcert[]>([]);
+  const [communityConcerts, setCommunityConcerts] = useState<CommunityConcert[]>([]);
+  const [filteredCommunity, setFilteredCommunity] = useState<CommunityConcert[]>([]);
   const [selectedRatings, setSelectedRatings] = useState<(number | 'none')[]>([]);
 
   useEffect(() => {
     if (user) {
       fetchStats();
-      fetchConcerts();
+      fetchMyRecentConcerts();
+      fetchCommunityConcerts();
     }
   }, [user]);
 
   useEffect(() => {
     if (selectedRatings.length === 0) {
-      setFilteredConcerts(concerts);
+      setFilteredCommunity(communityConcerts);
     } else {
-      setFilteredConcerts(
-        concerts.filter((c) => {
-          if (c.rating === null) {
-            return selectedRatings.includes('none');
-          }
+      setFilteredCommunity(
+        communityConcerts.filter((c) => {
+          if (c.rating === null) return selectedRatings.includes('none');
           return selectedRatings.includes(c.rating);
         })
       );
     }
-  }, [selectedRatings, concerts]);
+  }, [selectedRatings, communityConcerts]);
 
   const toggleRating = (rating: number | 'none') => {
     setSelectedRatings((prev) =>
@@ -67,221 +61,232 @@ const Dashboard = () => {
   };
 
   const fetchStats = async () => {
-    const { data: concerts } = await supabase
+    const { data } = await supabase
       .from('user_artist_tracking')
       .select('artist_id, country, rating')
       .eq('user_id', user!.id);
 
-    if (concerts) {
-      const uniqueArtists = new Set(concerts.map((c) => c.artist_id)).size;
-      const uniqueCountries = new Set(concerts.map((c) => c.country)).size;
-      const ratings = concerts.filter((c) => c.rating).map((c) => c.rating!);
-      const avgRating = ratings.length > 0
-        ? ratings.reduce((a, b) => a + b, 0) / ratings.length
-        : 0;
+    if (data) {
+      const uniqueArtists = new Set(data.map((d) => d.artist_id)).size;
+      const countries = new Set(data.map((d) => d.country)).size;
+      const ratings = data.filter((d) => d.rating !== null).map((d) => d.rating as number);
+      const avgRating = ratings.length > 0 ? ratings.reduce((a, b) => a + b, 0) / ratings.length : 0;
 
       setStats({
-        totalConcerts: concerts.length,
+        totalConcerts: data.length,
         uniqueArtists,
-        uniqueCountries,
+        countries,
         avgRating: Math.round(avgRating * 10) / 10,
       });
     }
   };
 
-  const fetchConcerts = async () => {
+  const fetchMyRecentConcerts = async () => {
     const { data } = await supabase
       .from('user_artist_tracking')
-      .select(`id, venue, city, country, concert_date, rating, user_id, artist:artists(name), profile:profiles(first_name, nickname)`)
+      .select('id, venue, city, country, concert_date, rating, artist:artists(name, image_url), profile:profiles(nickname, first_name)')
+      .eq('user_id', user!.id)
       .order('concert_date', { ascending: false })
-      .limit(100);
+      .limit(5);
 
     if (data) {
-      setConcerts(data as unknown as CommunityConcert[]);
-      setFilteredConcerts(data as unknown as CommunityConcert[]);
+      setMyRecentConcerts(data as unknown as CommunityConcert[]);
+    }
+  };
+
+  const fetchCommunityConcerts = async () => {
+    const { data } = await supabase
+      .from('user_artist_tracking')
+      .select('id, venue, city, country, concert_date, rating, artist:artists(name, image_url), profile:profiles(nickname, first_name)')
+      .neq('user_id', user!.id)
+      .order('concert_date', { ascending: false })
+      .limit(10);
+
+    if (data) {
+      setCommunityConcerts(data as unknown as CommunityConcert[]);
+      setFilteredCommunity(data as unknown as CommunityConcert[]);
     }
   };
 
   const handleSignOut = async () => {
-    await signOut();
+    await supabase.auth.signOut();
     navigate('/');
   };
 
   const statCards = [
-    { title: 'Concerts Attended', value: stats.totalConcerts, icon: Music },
-    { title: 'Artists Seen', value: stats.uniqueArtists, icon: Star },
-    { title: 'Countries Visited', value: stats.uniqueCountries, icon: MapPin },
-    { title: 'Avg Rating', value: stats.avgRating || '-', icon: Calendar },
+    { label: 'Total Concerts', value: stats.totalConcerts, icon: Music, color: 'from-pink-500 to-rose-500' },
+    { label: 'Unique Artists', value: stats.uniqueArtists, icon: Users, color: 'from-violet-500 to-purple-500' },
+    { label: 'Countries', value: stats.countries, icon: Globe, color: 'from-cyan-500 to-blue-500' },
+    { label: 'Avg Rating', value: stats.avgRating || '-', icon: Star, color: 'from-amber-500 to-orange-500' },
+  ];
+
+  const quickActions = [
+    { label: 'Log Concert', icon: Music, to: '/tracker', color: 'bg-gradient-to-r from-pink-500 to-rose-500' },
+    { label: 'My Concerts', icon: ListMusic, to: '/my-artists', color: 'bg-gradient-to-r from-violet-500 to-purple-500' },
+    { label: 'Discover', icon: Compass, to: '/discover', color: 'bg-gradient-to-r from-cyan-500 to-blue-500' },
+    { label: 'Settings', icon: Settings, to: '/settings', color: 'bg-gradient-to-r from-amber-500 to-orange-500' },
   ];
 
   return (
     <div className="min-h-screen p-5 md:p-10">
-      {/* Header */}
-      <header className="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-5 mb-10">
-        <h1 className="text-3xl md:text-4xl font-bold text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
-          Dashboard
-        </h1>
-        <div className="flex gap-3">
-          <Link to="/settings">
-            <Button
-              variant="outline"
-              className="bg-white/10 border-2 border-white/30 text-white hover:bg-white/20 hover:border-white/50 backdrop-blur-sm hover:-translate-y-0.5 transition-all"
-            >
-              <Settings className="h-4 w-4 mr-2" />
-              Settings
-            </Button>
-          </Link>
-          <Button
-            onClick={handleSignOut}
-            variant="outline"
-            className="bg-white/10 border-2 border-white/30 text-white hover:bg-white/20 hover:border-white/50 backdrop-blur-sm hover:-translate-y-0.5 transition-all"
-          >
-            <LogOut className="h-4 w-4 mr-2" />
-            Logout
-          </Button>
-        </div>
-      </header>
-
-      {/* Stats Grid */}
-      <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-        {statCards.map((stat) => (
-          <div key={stat.title} className="glass-card p-8 text-center">
-            <div className="text-5xl font-bold mb-2 stat-number">{stat.value}</div>
-            <div className="text-white/80 text-sm uppercase tracking-wider">{stat.title}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Quick Actions */}
-      <div className="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-        <Link to="/tracker" className="block">
-          <div className="glass-card p-6 text-center cursor-pointer">
-            <Plus className="h-8 w-8 mx-auto mb-3 text-white" />
-            <h3 className="text-lg font-semibold text-white">Track Concert</h3>
-            <p className="text-white/60 text-sm mt-1">Log a new concert experience</p>
-          </div>
-        </Link>
-        <Link to="/my-artists" className="block">
-          <div className="glass-card p-6 text-center cursor-pointer">
-            <Music className="h-8 w-8 mx-auto mb-3 text-white" />
-            <h3 className="text-lg font-semibold text-white">My Concerts</h3>
-            <p className="text-white/60 text-sm mt-1">View your logged concerts</p>
-          </div>
-        </Link>
-        <Link to="/discover" className="block">
-          <div className="glass-card p-6 text-center cursor-pointer">
-            <Globe className="h-8 w-8 mx-auto mb-3 text-white" />
-            <h3 className="text-lg font-semibold text-white">Discover</h3>
-            <p className="text-white/60 text-sm mt-1">Explore community concerts</p>
-          </div>
-        </Link>
-        <Link to="/settings" className="block">
-          <div className="glass-card p-6 text-center cursor-pointer">
-            <Settings className="h-8 w-8 mx-auto mb-3 text-white" />
-            <h3 className="text-lg font-semibold text-white">Settings</h3>
-            <p className="text-white/60 text-sm mt-1">Manage your account</p>
-          </div>
-        </Link>
-      </div>
-
-      {/* Community Concerts */}
       <div className="max-w-6xl mx-auto">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-white">Community Concerts</h2>
-          <Link to="/discover">
-            <Button variant="ghost" className="text-white/70 hover:text-white hover:bg-white/10">
-              View All
+        {/* Header */}
+        <div className="flex justify-between items-center mb-10">
+          <div>
+            <h1 className="text-3xl md:text-4xl font-bold text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
+              Welcome back!
+            </h1>
+            <p className="text-white/70 mt-1">{user?.email}</p>
+          </div>
+          <div className="flex gap-3">
+            <Button variant="outline" size="icon" onClick={() => navigate('/settings')} className="bg-white/10 border-white/30 text-white hover:bg-white/20">
+              <Settings className="h-5 w-5" />
             </Button>
-          </Link>
+            <Button variant="outline" size="icon" onClick={handleSignOut} className="bg-white/10 border-white/30 text-white hover:bg-white/20">
+              <LogOut className="h-5 w-5" />
+            </Button>
+          </div>
         </div>
 
-        {/* Rating Filter */}
-        <div className="flex flex-wrap items-center gap-2 mb-6">
-          <span className="text-white/70 text-sm mr-2">Rating:</span>
-          {[5, 4, 3, 2, 1].map((rating) => (
+        {/* Stats Grid */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+          {statCards.map((stat) => (
+            <div key={stat.label} className="glass-card p-5 text-center">
+              <div className={`w-12 h-12 mx-auto mb-3 rounded-xl bg-gradient-to-r ${stat.color} flex items-center justify-center`}>
+                <stat.icon className="h-6 w-6 text-white" />
+              </div>
+              <p className="text-2xl font-bold text-white">{stat.value}</p>
+              <p className="text-white/60 text-sm">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Quick Actions */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+          {quickActions.map((action) => (
+            <Link key={action.label} to={action.to} className={`${action.color} p-5 rounded-2xl text-center hover:scale-105 transition-transform`}>
+              <action.icon className="h-8 w-8 mx-auto mb-2 text-white" />
+              <p className="text-white font-medium">{action.label}</p>
+            </Link>
+          ))}
+        </div>
+
+        {/* My Recent Concerts */}
+        <div className="glass-card p-6 mb-10">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-xl font-semibold text-white">My Recent Concerts</h2>
+            <Link to="/my-artists" className="text-white/70 hover:text-white text-sm transition-colors">
+              View All →
+            </Link>
+          </div>
+
+          {myRecentConcerts.length === 0 ? (
+            <div className="text-center py-8">
+              <Music className="h-12 w-12 mx-auto mb-3 text-white/30" />
+              <p className="text-white/60">No concerts logged yet</p>
+              <Link to="/tracker">
+                <Button className="mt-4 bg-white text-[#212846] hover:bg-white/90">Log Your First Concert</Button>
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {myRecentConcerts.map((concert) => (
+                <div key={concert.id} className="flex items-center justify-between p-4 bg-white/5 rounded-xl hover:bg-white/10 transition-colors">
+                  <div className="flex items-center gap-4">
+                    {concert.artist.image_url && (
+                      <img src={concert.artist.image_url} alt={concert.artist.name} className="w-12 h-12 rounded-full object-cover hidden sm:block" />
+                    )}
+                    <div>
+                      <p className="text-white font-medium">{concert.artist.name}</p>
+                      <p className="text-white/60 text-sm">{concert.venue} • {concert.city}</p>
+                      <p className="text-white/40 text-xs">{new Date(concert.concert_date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</p>
+                    </div>
+                  </div>
+                  {concert.rating && <StarRating rating={concert.rating} size="sm" readonly />}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Community Concerts */}
+        <div className="glass-card p-6">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-xl font-semibold text-white">Community Concerts</h2>
+            <Link to="/discover" className="text-white/70 hover:text-white text-sm transition-colors">
+              View All →
+            </Link>
+          </div>
+
+          {/* Rating Filter */}
+          <div className="flex flex-wrap items-center gap-2 mb-6">
+            <span className="text-white/70 text-sm mr-2">Rating:</span>
+            {[5, 4, 3, 2, 1].map((rating) => (
+              <button
+                key={rating}
+                onClick={() => toggleRating(rating)}
+                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+                  selectedRatings.includes(rating)
+                    ? 'bg-white text-[#212846]'
+                    : 'bg-white/10 text-white/70 border border-white/30 hover:bg-white/20'
+                }`}
+              >
+                {rating}
+              </button>
+            ))}
             <button
-              key={rating}
-              onClick={() => toggleRating(rating)}
+              onClick={() => toggleRating('none')}
               className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
-                selectedRatings.includes(rating)
+                selectedRatings.includes('none')
                   ? 'bg-white text-[#212846]'
                   : 'bg-white/10 text-white/70 border border-white/30 hover:bg-white/20'
               }`}
             >
-              {rating}
+              No Rating
             </button>
-          ))}
-          <button
-            onClick={() => toggleRating('none')}
-            className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
-              selectedRatings.includes('none')
-                ? 'bg-white text-[#212846]'
-                : 'bg-white/10 text-white/70 border border-white/30 hover:bg-white/20'
-            }`}
-          >
-            No Rating
-          </button>
-          {selectedRatings.length > 0 && (
-            <button
-              onClick={() => setSelectedRatings([])}
-              className="px-3 py-1.5 rounded-full text-sm font-medium bg-white/5 text-white/50 hover:bg-white/10 transition-all"
-            >
-              Clear
-            </button>
-          )}
-        </div>
-
-        <p className="text-white/50 text-sm mb-4">
-          Showing {filteredConcerts.length} concert{filteredConcerts.length !== 1 ? 's' : ''}
-        </p>
-
-        {filteredConcerts.length === 0 ? (
-          <div className="glass-card p-12 text-center">
-            <Music className="h-16 w-16 mx-auto mb-4 text-white/30" />
-            <p className="text-white/60 text-lg">No concerts found</p>
-            {selectedRatings.length > 0 ? (
-              <Button
+            {selectedRatings.length > 0 && (
+              <button
                 onClick={() => setSelectedRatings([])}
-                className="mt-4 bg-white text-[#212846] hover:bg-white/90"
+                className="px-3 py-1.5 rounded-full text-sm font-medium bg-red-500/20 text-red-300 border border-red-500/30 hover:bg-red-500/30 transition-all"
               >
-                Clear Filters
-              </Button>
-            ) : (
-              <Link to="/tracker">
-                <Button className="mt-4 bg-white text-[#212846] hover:bg-white/90">
-                  Log Your First Concert
-                </Button>
-              </Link>
+                Clear
+              </button>
             )}
           </div>
-        ) : (
-          <div className="space-y-4">
-            {filteredConcerts.map((concert) => (
-              <div key={concert.id} className="glass-card p-5 flex items-center justify-between">
-                <div>
-                  <p className="text-lg font-semibold text-white">{concert.artist.name}</p>
-                  <p className="text-white/70 text-sm">
-                    {concert.venue} • {concert.city}, {concert.country}
-                  </p>
-                  <p className="text-white/50 text-xs mt-1">
-                    {new Date(concert.concert_date).toLocaleDateString('en-US', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                    })}
-                    {concert.profile && (
-                      <span>
-                        {' '}• Logged by {concert.profile.nickname || concert.profile.first_name || 'Anonymous'}
-                        {concert.user_id === user?.id && ' (You)'}
-                      </span>
+
+          {filteredCommunity.length === 0 ? (
+            <div className="text-center py-8">
+              <Music className="h-12 w-12 mx-auto mb-3 text-white/30" />
+              <p className="text-white/60">No community concerts found</p>
+              {selectedRatings.length > 0 && (
+                <Button variant="outline" className="mt-4 bg-white/10 border-white/30 text-white hover:bg-white/20" onClick={() => setSelectedRatings([])}>
+                  Clear Filters
+                </Button>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filteredCommunity.map((concert) => (
+                <div key={concert.id} className="flex items-center justify-between p-4 bg-white/5 rounded-xl hover:bg-white/10 transition-colors">
+                  <div className="flex items-center gap-4">
+                    {concert.artist.image_url && (
+                      <img src={concert.artist.image_url} alt={concert.artist.name} className="w-12 h-12 rounded-full object-cover hidden sm:block" />
                     )}
-                  </p>
+                    <div>
+                      <p className="text-white font-medium">{concert.artist.name}</p>
+                      <p className="text-white/60 text-sm">{concert.venue} • {concert.city}</p>
+                      <p className="text-white/40 text-xs">
+                        {new Date(concert.concert_date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+                        {concert.profile && ` • by ${concert.profile.nickname || concert.profile.first_name || 'Anonymous'}`}
+                      </p>
+                    </div>
+                  </div>
+                  {concert.rating && <StarRating rating={concert.rating} size="sm" readonly />}
                 </div>
-                {concert.rating && <StarRating rating={concert.rating} size="sm" readonly />}
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
