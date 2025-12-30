@@ -198,7 +198,7 @@ const Dashboard = () => {
         {/* Rating Filter */}
         <div className="flex flex-wrap items-center gap-2 mb-6">
           <span className="text-white/70 text-sm mr-2">Rating:</span>
-          {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((rating) => (
+          {[5, 4, 3, 2, 1].map((rating) => (
             <button
               key={rating}
               onClick={() => toggleRating(rating)}

@@ -18,7 +18,7 @@ const sizeClasses = {
 const StarRating = ({ 
   rating, 
   onRatingChange, 
-  max = 10, 
+  max = 5, 
   size = 'md',
   readonly = false 
 }: StarRatingProps) => {
