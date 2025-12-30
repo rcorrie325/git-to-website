@@ -32,6 +32,8 @@ const Dashboard = () => {
   const [communityConcerts, setCommunityConcerts] = useState<CommunityConcert[]>([]);
   const [filteredCommunity, setFilteredCommunity] = useState<CommunityConcert[]>([]);
   const [selectedRatings, setSelectedRatings] = useState<(number | 'none')[]>([]);
+  const [filteredMyRecent, setFilteredMyRecent] = useState<CommunityConcert[]>([]);
+  const [mySelectedRatings, setMySelectedRatings] = useState<(number | 'none')[]>([]);
 
   useEffect(() => {
     if (user) {
@@ -54,8 +56,27 @@ const Dashboard = () => {
     }
   }, [selectedRatings, communityConcerts]);
 
+  useEffect(() => {
+    if (mySelectedRatings.length === 0) {
+      setFilteredMyRecent(myRecentConcerts);
+    } else {
+      setFilteredMyRecent(
+        myRecentConcerts.filter((c) => {
+          if (c.rating === null) return mySelectedRatings.includes('none');
+          return mySelectedRatings.includes(c.rating);
+        })
+      );
+    }
+  }, [mySelectedRatings, myRecentConcerts]);
+
   const toggleRating = (rating: number | 'none') => {
     setSelectedRatings((prev) =>
+      prev.includes(rating) ? prev.filter((r) => r !== rating) : [...prev, rating]
+    );
+  };
+
+  const toggleMyRating = (rating: number | 'none') => {
+    setMySelectedRatings((prev) =>
       prev.includes(rating) ? prev.filter((r) => r !== rating) : [...prev, rating]
     );
   };
@@ -173,11 +194,47 @@ const Dashboard = () => {
 
         {/* My Recent Concerts */}
         <div className="glass-card p-6 mb-10">
-          <div className="flex justify-between items-center mb-6">
+          <div className="flex justify-between items-center mb-4">
             <h2 className="text-xl font-semibold text-white">My Recent Concerts</h2>
             <Link to="/my-artists" className="text-white/70 hover:text-white text-sm transition-colors">
               View All →
             </Link>
+          </div>
+
+          {/* Rating Filter */}
+          <div className="flex flex-wrap items-center gap-2 mb-6">
+            <span className="text-white/70 text-sm mr-2">Rating:</span>
+            {[5, 4, 3, 2, 1].map((rating) => (
+              <button
+                key={rating}
+                onClick={() => toggleMyRating(rating)}
+                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+                  mySelectedRatings.includes(rating)
+                    ? 'bg-white text-[#212846]'
+                    : 'bg-white/10 text-white/70 border border-white/30 hover:bg-white/20'
+                }`}
+              >
+                {rating}
+              </button>
+            ))}
+            <button
+              onClick={() => toggleMyRating('none')}
+              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+                mySelectedRatings.includes('none')
+                  ? 'bg-white text-[#212846]'
+                  : 'bg-white/10 text-white/70 border border-white/30 hover:bg-white/20'
+              }`}
+            >
+              No Rating
+            </button>
+            {mySelectedRatings.length > 0 && (
+              <button
+                onClick={() => setMySelectedRatings([])}
+                className="px-3 py-1.5 rounded-full text-sm font-medium bg-red-500/20 text-red-300 border border-red-500/30 hover:bg-red-500/30 transition-all"
+              >
+                Clear
+              </button>
+            )}
           </div>
 
           {myRecentConcerts.length === 0 ? (
@@ -188,9 +245,17 @@ const Dashboard = () => {
                 <Button className="mt-4 bg-white text-[#212846] hover:bg-white/90">Log Your First Concert</Button>
               </Link>
             </div>
+          ) : filteredMyRecent.length === 0 ? (
+            <div className="text-center py-8">
+              <Music className="h-12 w-12 mx-auto mb-3 text-white/30" />
+              <p className="text-white/60">No concerts match the selected filters</p>
+              <Button variant="outline" className="mt-4 bg-white/10 border-white/30 text-white hover:bg-white/20" onClick={() => setMySelectedRatings([])}>
+                Clear Filters
+              </Button>
+            </div>
           ) : (
             <div className="space-y-3">
-              {myRecentConcerts.map((concert) => (
+              {filteredMyRecent.map((concert) => (
                 <div key={concert.id} className="flex items-center justify-between p-4 bg-white/5 rounded-xl hover:bg-white/10 transition-colors">
                   <div className="flex items-center gap-4">
                     {concert.artist.image_url && (
