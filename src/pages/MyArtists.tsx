@@ -25,8 +25,10 @@ const MyArtists = () => {
   const [filtered, setFiltered] = useState<Concert[]>([]);
   const [search, setSearch] = useState('');
   const [countryFilter, setCountryFilter] = useState('all');
+  const [yearFilter, setYearFilter] = useState('all');
   const [selectedRatings, setSelectedRatings] = useState<(number | 'none')[]>([]);
   const [countries, setCountries] = useState<string[]>([]);
+  const [years, setYears] = useState<string[]>([]);
 
   useEffect(() => {
     if (user) fetchConcerts();
@@ -44,6 +46,9 @@ const MyArtists = () => {
     if (countryFilter !== 'all') {
       result = result.filter((c) => c.country === countryFilter);
     }
+    if (yearFilter !== 'all') {
+      result = result.filter((c) => new Date(c.concert_date).getFullYear().toString() === yearFilter);
+    }
     if (selectedRatings.length > 0) {
       result = result.filter((c) => {
         if (c.rating === null) return selectedRatings.includes('none');
@@ -51,7 +56,7 @@ const MyArtists = () => {
       });
     }
     setFiltered(result);
-  }, [search, countryFilter, selectedRatings, concerts]);
+  }, [search, countryFilter, yearFilter, selectedRatings, concerts]);
 
   const toggleRating = (rating: number | 'none') => {
     setSelectedRatings((prev) =>
@@ -69,6 +74,8 @@ const MyArtists = () => {
       setConcerts(data as unknown as Concert[]);
       setFiltered(data as unknown as Concert[]);
       setCountries([...new Set(data.map((c) => c.country))]);
+      const uniqueYears = [...new Set(data.map((c) => new Date(c.concert_date).getFullYear().toString()))].sort((a, b) => Number(b) - Number(a));
+      setYears(uniqueYears);
     }
   };
 
@@ -130,6 +137,19 @@ const MyArtists = () => {
               </button>
             )}
           </div>
+          <Select value={yearFilter} onValueChange={setYearFilter}>
+            <SelectTrigger className="w-full sm:w-32 bg-white/10 border-white/30 text-white">
+              <SelectValue placeholder="Year" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Years</SelectItem>
+              {years.map((y) => (
+                <SelectItem key={y} value={y}>
+                  {y}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Select value={countryFilter} onValueChange={setCountryFilter}>
             <SelectTrigger className="w-full sm:w-48 bg-white/10 border-white/30 text-white">
               <SelectValue placeholder="Country" />
