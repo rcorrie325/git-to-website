@@ -2,10 +2,80 @@
 
 **Your Personal Concert Diary** — A full-stack web application for tracking, rating, and discovering live music experiences.
 
+🌐 **Live Site:** [https://databases-webapp.lovable.app](https://databases-webapp.lovable.app)
+
 ![React](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?logo=tailwindcss&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?logo=supabase&logoColor=white)
+
+---
+
+## 📋 Project Background
+
+This application was originally built as a **locally-hosted database web application** for a university databases course. It has since been migrated to cloud hosting:
+
+- **Lovable** — For hosting the frontend and seamless deployment
+- **Supabase** — For cloud-hosted PostgreSQL database with authentication and Row Level Security
+
+**Important:** The core content, data, and functionality remain exactly the same as the original project. Only the hosting infrastructure has changed—the application logic, database schema, artist data, and user experience are all preserved from the original implementation.
+
+This transition from local development to production-ready cloud deployment demonstrates the full lifecycle of a database-driven web application.
+
+---
+
+## 🎵 What is Encore?
+
+Encore is your personal concert journal. If you've ever left an amazing show thinking "I never want to forget this," Encore is for you.
+
+Log every concert you attend—from stadium tours to intimate club shows—and build a complete history of your live music experiences. Rate shows, add notes, track statistics, and see what concerts other music fans are discovering.
+
+### Who is Encore For?
+- 🎸 Music lovers who want to remember every show they've attended
+- 🎤 Concert-goers tracking how many unique artists they've seen live
+- ✈️ People who travel for music and want to log international shows
+- 👥 Anyone curious about what concerts others in the community are experiencing
+
+---
+
+## 🎯 User Experience
+
+### Getting Started
+1. **Create an account** — Simple email/password signup with immediate access
+2. **Log your first concert** — Easy form to record shows you've attended
+3. **View your history** — See all your logged concerts in one place
+4. **Track your stats** — Watch your concert count grow over time
+5. **Explore the community** — See what concerts others have attended
+
+### Dashboard at a Glance
+Your personal dashboard shows:
+- Total concerts attended
+- Unique artists you've seen
+- Countries you've experienced live music in
+- Your average rating across all shows
+- Quick action buttons to log a new concert or view history
+
+### Logging a Concert
+1. Search for the artist from a database of 50+ pre-populated artists
+2. Enter the venue name (e.g., "Madison Square Garden")
+3. Add the city and country
+4. Pick the concert date
+5. Rate it 1-5 stars
+6. Add optional notes about the experience
+7. Save — it's instantly added to your history
+
+### Your Concert History
+- View all concerts in a clean card-based layout
+- Filter by year to see shows from specific periods
+- Filter by country to track international concerts
+- Filter by rating to find your highest-rated experiences
+- See artist images, venue details, and your personal notes
+
+### Visual Design
+- Clean, modern dark-themed interface with purple/blue gradients
+- Mobile-responsive design for phones, tablets, and desktop
+- Card-based layouts for easy scanning
+- Star rating system for quick visual reference
 
 ---
 
