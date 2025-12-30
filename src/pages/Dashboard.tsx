@@ -13,14 +13,16 @@ interface ConcertStats {
   avgRating: number;
 }
 
-interface RecentConcert {
+interface CommunityConcert {
   id: string;
   venue: string;
   city: string;
   country: string;
   concert_date: string;
   rating: number | null;
+  user_id: string;
   artist: { name: string };
+  profile: { first_name: string | null; nickname: string | null } | null;
 }
 
 const Dashboard = () => {
@@ -32,14 +34,37 @@ const Dashboard = () => {
     uniqueCountries: 0,
     avgRating: 0,
   });
-  const [recentConcerts, setRecentConcerts] = useState<RecentConcert[]>([]);
+  const [concerts, setConcerts] = useState<CommunityConcert[]>([]);
+  const [filteredConcerts, setFilteredConcerts] = useState<CommunityConcert[]>([]);
+  const [selectedRatings, setSelectedRatings] = useState<(number | 'none')[]>([]);
 
   useEffect(() => {
     if (user) {
       fetchStats();
-      fetchRecentConcerts();
+      fetchConcerts();
     }
   }, [user]);
+
+  useEffect(() => {
+    if (selectedRatings.length === 0) {
+      setFilteredConcerts(concerts);
+    } else {
+      setFilteredConcerts(
+        concerts.filter((c) => {
+          if (c.rating === null) {
+            return selectedRatings.includes('none');
+          }
+          return selectedRatings.includes(c.rating);
+        })
+      );
+    }
+  }, [selectedRatings, concerts]);
+
+  const toggleRating = (rating: number | 'none') => {
+    setSelectedRatings((prev) =>
+      prev.includes(rating) ? prev.filter((r) => r !== rating) : [...prev, rating]
+    );
+  };
 
   const fetchStats = async () => {
     const { data: concerts } = await supabase
@@ -64,16 +89,16 @@ const Dashboard = () => {
     }
   };
 
-  const fetchRecentConcerts = async () => {
+  const fetchConcerts = async () => {
     const { data } = await supabase
       .from('user_artist_tracking')
-      .select(`id, venue, city, country, concert_date, rating, artist:artists(name)`)
-      .eq('user_id', user!.id)
+      .select(`id, venue, city, country, concert_date, rating, user_id, artist:artists(name), profile:profiles(first_name, nickname)`)
       .order('concert_date', { ascending: false })
-      .limit(5);
+      .limit(100);
 
     if (data) {
-      setRecentConcerts(data as unknown as RecentConcert[]);
+      setConcerts(data as unknown as CommunityConcert[]);
+      setFilteredConcerts(data as unknown as CommunityConcert[]);
     }
   };
 
@@ -159,30 +184,79 @@ const Dashboard = () => {
         </Link>
       </div>
 
-      {/* Recent Concerts */}
+      {/* Community Concerts */}
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-white">Recent Concerts</h2>
-          <Link to="/my-artists">
+          <h2 className="text-2xl font-bold text-white">Community Concerts</h2>
+          <Link to="/discover">
             <Button variant="ghost" className="text-white/70 hover:text-white hover:bg-white/10">
               View All
             </Button>
           </Link>
         </div>
 
-        {recentConcerts.length === 0 ? (
+        {/* Rating Filter */}
+        <div className="flex flex-wrap items-center gap-2 mb-6">
+          <span className="text-white/70 text-sm mr-2">Rating:</span>
+          {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((rating) => (
+            <button
+              key={rating}
+              onClick={() => toggleRating(rating)}
+              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+                selectedRatings.includes(rating)
+                  ? 'bg-white text-[#212846]'
+                  : 'bg-white/10 text-white/70 border border-white/30 hover:bg-white/20'
+              }`}
+            >
+              {rating}
+            </button>
+          ))}
+          <button
+            onClick={() => toggleRating('none')}
+            className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+              selectedRatings.includes('none')
+                ? 'bg-white text-[#212846]'
+                : 'bg-white/10 text-white/70 border border-white/30 hover:bg-white/20'
+            }`}
+          >
+            No Rating
+          </button>
+          {selectedRatings.length > 0 && (
+            <button
+              onClick={() => setSelectedRatings([])}
+              className="px-3 py-1.5 rounded-full text-sm font-medium bg-white/5 text-white/50 hover:bg-white/10 transition-all"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+
+        <p className="text-white/50 text-sm mb-4">
+          Showing {filteredConcerts.length} concert{filteredConcerts.length !== 1 ? 's' : ''}
+        </p>
+
+        {filteredConcerts.length === 0 ? (
           <div className="glass-card p-12 text-center">
             <Music className="h-16 w-16 mx-auto mb-4 text-white/30" />
-            <p className="text-white/60 text-lg">No concerts logged yet</p>
-            <Link to="/tracker">
-              <Button className="mt-4 bg-white text-[#212846] hover:bg-white/90">
-                Log Your First Concert
+            <p className="text-white/60 text-lg">No concerts found</p>
+            {selectedRatings.length > 0 ? (
+              <Button
+                onClick={() => setSelectedRatings([])}
+                className="mt-4 bg-white text-[#212846] hover:bg-white/90"
+              >
+                Clear Filters
               </Button>
-            </Link>
+            ) : (
+              <Link to="/tracker">
+                <Button className="mt-4 bg-white text-[#212846] hover:bg-white/90">
+                  Log Your First Concert
+                </Button>
+              </Link>
+            )}
           </div>
         ) : (
           <div className="space-y-4">
-            {recentConcerts.map((concert) => (
+            {filteredConcerts.map((concert) => (
               <div key={concert.id} className="glass-card p-5 flex items-center justify-between">
                 <div>
                   <p className="text-lg font-semibold text-white">{concert.artist.name}</p>
@@ -195,6 +269,12 @@ const Dashboard = () => {
                       month: 'long',
                       day: 'numeric',
                     })}
+                    {concert.profile && (
+                      <span>
+                        {' '}• Logged by {concert.profile.nickname || concert.profile.first_name || 'Anonymous'}
+                        {concert.user_id === user?.id && ' (You)'}
+                      </span>
+                    )}
                   </p>
                 </div>
                 {concert.rating && <StarRating rating={concert.rating} size="sm" readonly />}
