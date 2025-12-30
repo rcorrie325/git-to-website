@@ -14,6 +14,7 @@ const passwordSchema = z.string().min(6, 'Password must be at least 6 characters
 const Auth = () => {
   const [searchParams] = useSearchParams();
   const [isSignUp, setIsSignUp] = useState(searchParams.get('mode') === 'signup');
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -21,7 +22,7 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
 
-  const { signIn, signUp, user } = useAuth();
+  const { signIn, signUp, resetPasswordForEmail, user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -31,7 +32,7 @@ const Auth = () => {
     }
   }, [user, navigate]);
 
-  const validateForm = () => {
+  const validateForm = (emailOnly = false) => {
     const newErrors: { email?: string; password?: string } = {};
     
     const emailResult = emailSchema.safeParse(email);
@@ -39,9 +40,11 @@ const Auth = () => {
       newErrors.email = emailResult.error.errors[0].message;
     }
     
-    const passwordResult = passwordSchema.safeParse(password);
-    if (!passwordResult.success) {
-      newErrors.password = passwordResult.error.errors[0].message;
+    if (!emailOnly) {
+      const passwordResult = passwordSchema.safeParse(password);
+      if (!passwordResult.success) {
+        newErrors.password = passwordResult.error.errors[0].message;
+      }
     }
     
     setErrors(newErrors);
@@ -51,14 +54,29 @@ const Auth = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!validateForm()) {
+    if (!validateForm(isForgotPassword)) {
       return;
     }
     
     setLoading(true);
 
     try {
-      if (isSignUp) {
+      if (isForgotPassword) {
+        const { error } = await resetPasswordForEmail(email);
+        if (error) {
+          toast({
+            title: 'Reset failed',
+            description: error.message,
+            variant: 'destructive',
+          });
+        } else {
+          toast({
+            title: 'Check your email',
+            description: 'We sent you a password reset link.',
+          });
+          setIsForgotPassword(false);
+        }
+      } else if (isSignUp) {
         const { error } = await signUp(email, password, firstName, lastName);
         if (error) {
           if (error.message.includes('already registered')) {
@@ -170,17 +188,19 @@ const Auth = () => {
           <div className="glass-card p-8">
             <div className="text-center mb-8">
               <h2 className="text-2xl font-bold text-white mb-2">
-                {isSignUp ? 'Create Account' : 'Welcome Back'}
+                {isForgotPassword ? 'Reset Password' : isSignUp ? 'Create Account' : 'Welcome Back'}
               </h2>
               <p className="text-white/70">
-                {isSignUp
+                {isForgotPassword
+                  ? 'Enter your email to receive a reset link'
+                  : isSignUp
                   ? 'Start tracking your concert experiences'
                   : 'Sign in to your Syncd account'}
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              {isSignUp && (
+              {isSignUp && !isForgotPassword && (
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="firstName" className="text-white">First Name</Label>
@@ -233,27 +253,29 @@ const Auth = () => {
                 )}
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="password" className="text-white">Password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      setErrors({ ...errors, password: undefined });
-                    }}
-                    className="bg-white/10 border-white/30 text-white placeholder:text-white/50 pl-10"
-                    required
-                  />
+              {!isForgotPassword && (
+                <div className="space-y-2">
+                  <Label htmlFor="password" className="text-white">Password</Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
+                    <Input
+                      id="password"
+                      type="password"
+                      placeholder="••••••••"
+                      value={password}
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        setErrors({ ...errors, password: undefined });
+                      }}
+                      className="bg-white/10 border-white/30 text-white placeholder:text-white/50 pl-10"
+                      required
+                    />
+                  </div>
+                  {errors.password && (
+                    <p className="text-sm text-red-400">{errors.password}</p>
+                  )}
                 </div>
-                {errors.password && (
-                  <p className="text-sm text-red-400">{errors.password}</p>
-                )}
-              </div>
+              )}
 
               <Button
                 type="submit"
@@ -262,6 +284,8 @@ const Auth = () => {
               >
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
+                ) : isForgotPassword ? (
+                  'Send Reset Link'
                 ) : isSignUp ? (
                   'Create Account'
                 ) : (
@@ -270,13 +294,30 @@ const Auth = () => {
               </Button>
             </form>
 
-            <div className="mt-6 text-center">
+            <div className="mt-6 text-center space-y-2">
+              {!isForgotPassword && !isSignUp && (
+                <button
+                  type="button"
+                  onClick={() => setIsForgotPassword(true)}
+                  className="text-sm text-white/70 hover:text-white transition-colors block w-full"
+                >
+                  Forgot your password?
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setIsSignUp(!isSignUp)}
+                onClick={() => {
+                  if (isForgotPassword) {
+                    setIsForgotPassword(false);
+                  } else {
+                    setIsSignUp(!isSignUp);
+                  }
+                }}
                 className="text-sm text-white/70 hover:text-white transition-colors"
               >
-                {isSignUp
+                {isForgotPassword
+                  ? 'Back to Sign In'
+                  : isSignUp
                   ? 'Already have an account? Sign in'
                   : "Don't have an account? Sign up"}
               </button>
