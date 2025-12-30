@@ -3,7 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
-import { Music, Users, Globe, Star, LogOut, Settings, Compass, ListMusic } from 'lucide-react';
+import { Music, Users, Globe, Star, LogOut, Settings, Compass, ListMusic, Trash2 } from 'lucide-react';
 import StarRating from '@/components/ui/star-rating';
 
 interface ConcertStats {
@@ -84,7 +84,7 @@ const Dashboard = () => {
   const fetchMyRecentConcerts = async () => {
     const { data } = await supabase
       .from('user_artist_tracking')
-      .select('id, venue, city, country, concert_date, rating, artist:artists(name, image_url), profile:profiles(nickname, first_name)')
+      .select('id, venue, city, country, concert_date, rating, artist:artists(name, image_url), profile:profiles!user_artist_tracking_user_id_profiles_fkey(nickname, first_name)')
       .eq('user_id', user!.id)
       .order('concert_date', { ascending: false })
       .limit(5);
@@ -97,7 +97,7 @@ const Dashboard = () => {
   const fetchCommunityConcerts = async () => {
     const { data } = await supabase
       .from('user_artist_tracking')
-      .select('id, venue, city, country, concert_date, rating, artist:artists(name, image_url), profile:profiles(nickname, first_name)')
+      .select('id, venue, city, country, concert_date, rating, artist:artists(name, image_url), profile:profiles!user_artist_tracking_user_id_profiles_fkey(nickname, first_name)')
       .neq('user_id', user!.id)
       .order('concert_date', { ascending: false })
       .limit(10);
@@ -124,7 +124,7 @@ const Dashboard = () => {
     { label: 'Log Concert', icon: Music, to: '/tracker', color: 'bg-gradient-to-r from-pink-500 to-rose-500' },
     { label: 'My Concerts', icon: ListMusic, to: '/my-artists', color: 'bg-gradient-to-r from-violet-500 to-purple-500' },
     { label: 'Discover', icon: Compass, to: '/discover', color: 'bg-gradient-to-r from-cyan-500 to-blue-500' },
-    { label: 'Settings', icon: Settings, to: '/settings', color: 'bg-gradient-to-r from-amber-500 to-orange-500' },
+    { label: 'Delete Concerts', icon: Trash2, to: '/delete-concerts', color: 'bg-gradient-to-r from-red-500 to-rose-600' },
   ];
 
   return (

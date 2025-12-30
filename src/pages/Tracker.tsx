@@ -11,6 +11,14 @@ import StarRating from '@/components/ui/star-rating';
 
 interface Artist { id: string; name: string; country: string | null; image_url: string | null; genres?: string[]; }
 
+interface RecentConcert {
+  id: string;
+  venue: string;
+  concert_date: string;
+  rating: number | null;
+  artist: { name: string };
+}
+
 const Tracker = () => {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -28,6 +36,22 @@ const Tracker = () => {
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
   const [searching, setSearching] = useState(false);
+  const [recentConcerts, setRecentConcerts] = useState<RecentConcert[]>([]);
+
+  const fetchRecentConcerts = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from('user_artist_tracking')
+      .select('id, venue, concert_date, rating, artist:artists(name)')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false })
+      .limit(5);
+    if (data) setRecentConcerts(data as RecentConcert[]);
+  };
+
+  useEffect(() => {
+    fetchRecentConcerts();
+  }, [user]);
 
   useEffect(() => {
     if (searchQuery.length >= 2) {
@@ -77,8 +101,13 @@ const Tracker = () => {
     else {
       toast({ title: 'Concert logged!', description: `${selectedArtist.name} at ${venue}` });
       setSelectedArtist(null); setVenue(''); setCity(''); setCountry(''); setConcertDate(''); setRating(3); setNotes(''); setSearchQuery('');
+      fetchRecentConcerts();
     }
     setLoading(false);
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   };
 
   return (
@@ -182,6 +211,24 @@ const Tracker = () => {
               <Button onClick={handleLogConcert} disabled={loading} className="w-full bg-white text-[#212846] hover:bg-white/90 font-semibold py-6">
                 {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Log Concert'}
               </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Recent Additions Section */}
+        {recentConcerts.length > 0 && (
+          <div className="glass-card p-6 mt-6">
+            <h2 className="text-xl font-semibold text-white mb-4">Your Recent Additions</h2>
+            <div className="space-y-3">
+              {recentConcerts.map((concert) => (
+                <div key={concert.id} className="flex items-center justify-between p-3 rounded-lg bg-white/5">
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-white truncate">{concert.artist.name}</p>
+                    <p className="text-sm text-white/60">{concert.venue} • {formatDate(concert.concert_date)}</p>
+                  </div>
+                  {concert.rating && <StarRating rating={concert.rating} size="sm" readonly />}
+                </div>
+              ))}
             </div>
           </div>
         )}

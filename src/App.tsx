@@ -13,6 +13,7 @@ import Tracker from "./pages/Tracker";
 import MyArtists from "./pages/MyArtists";
 import Discover from "./pages/Discover";
 import Settings from "./pages/Settings";
+import DeleteConcerts from "./pages/DeleteConcerts";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -33,6 +34,7 @@ const App = () => (
             <Route path="/my-artists" element={<ProtectedRoute><MyArtists /></ProtectedRoute>} />
             <Route path="/discover" element={<ProtectedRoute><Discover /></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+            <Route path="/delete-concerts" element={<ProtectedRoute><DeleteConcerts /></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
