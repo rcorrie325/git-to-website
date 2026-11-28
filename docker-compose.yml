@@ -1,0 +1,41 @@
+# Standalone stack for running Encore locally (or on a single server).
+#   cp .env.example .env   # then set ENCORE_DB_PASSWORD
+#   docker compose up -d --build
+# The app listens on 127.0.0.1:${ENCORE_PORT:-18080}; put a TLS proxy in front for production.
+services:
+  encore-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: encore
+      POSTGRES_USER: encore
+      POSTGRES_PASSWORD: ${ENCORE_DB_PASSWORD:?set ENCORE_DB_PASSWORD in .env}
+    volumes:
+      - encore-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U encore -d encore"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  encore:
+    build: .
+    image: encore:local
+    restart: unless-stopped
+    depends_on:
+      encore-db:
+        condition: service_healthy
+    environment:
+      PGHOST: encore-db
+      PGPORT: "5432"
+      PGDATABASE: encore
+      PGUSER: encore
+      PGPASSWORD: ${ENCORE_DB_PASSWORD}
+      # Set to "false" only for plain-http local testing; keep "true" behind HTTPS.
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      MAX_ACTIVE_GUESTS: ${MAX_ACTIVE_GUESTS:-200}
+    ports:
+      - "127.0.0.1:${ENCORE_PORT:-18080}:3000"
+
+volumes:
+  encore-db-data:
