@@ -9,6 +9,8 @@ COPY index.html vite.config.ts tsconfig.json tsconfig.app.json tsconfig.node.jso
      tailwind.config.ts postcss.config.js components.json ./
 COPY public ./public
 COPY src ./src
+# Optional: where the "← Ravi Corrie" link points (defaults to the portfolio page).
+ARG VITE_PORTFOLIO_URL
 RUN npm run build
 
 # ---- 2. install the API server's production dependencies ----

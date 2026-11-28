@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Music, Users, Globe, Star, LogOut, Settings, Compass, ListMusic, Trash2 } from 'lucide-react';
 import StarRating from '@/components/ui/star-rating';
+import PortfolioLink from '@/components/PortfolioLink';
 
 interface ConcertStats {
   totalConcerts: number;
@@ -141,6 +142,8 @@ const Dashboard = () => {
         {/* Header */}
         <div className="flex justify-between items-center mb-10">
           <div>
+            {/* Guests already get this link in the guest banner. */}
+            {!user?.is_guest && <PortfolioLink className="mb-2" testId="portfolio-link-header" />}
             <h1 className="text-3xl md:text-4xl font-bold text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
               Welcome back!
             </h1>

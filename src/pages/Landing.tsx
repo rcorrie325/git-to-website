@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
+import PortfolioLink from '@/components/PortfolioLink';
 import { Music, Star, BarChart3, MapPin, Calendar, Users, Loader2 } from 'lucide-react';
 
 const Landing = () => {
@@ -67,6 +68,11 @@ const Landing = () => {
       <div className="absolute bottom-20 right-10 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl" />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-500/10 rounded-full blur-3xl" />
       <div className="absolute top-40 right-20 w-48 h-48 bg-pink-500/15 rounded-full blur-3xl" />
+
+      {/* Top nav */}
+      <nav className="absolute top-0 inset-x-0 z-20 px-5 py-4 md:px-10 md:py-6">
+        <PortfolioLink />
+      </nav>
 
       {/* Hero Section */}
       <section className="min-h-screen flex items-center justify-center p-5 relative z-10">

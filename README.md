@@ -262,6 +262,7 @@ The app is then on `http://127.0.0.1:18080` (change `ENCORE_PORT` in `.env`). Th
 | `GUEST_SAMPLE_SIZE` | `40` | Sample concerts copied into each sandbox (server env) |
 | `DEMO_USER_ID` | seeded demo user | Whose history the samples come from (falls back to the user with most concerts) |
 | `TRUST_PROXY` | private/loopback networks | Which proxies' `X-Forwarded-For` is trusted for per-IP limits |
+| `VITE_PORTFOLIO_URL` | `https://ravicorrie.com/projects/encore` | Where the "← Ravi Corrie" link points (build-time; rebuild to change) |
 
 The server reads its database connection from the standard `PGHOST`/`PGUSER`/`PGPASSWORD`/`PGDATABASE` variables (or `DATABASE_URL`).
 

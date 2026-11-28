@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Sparkles } from 'lucide-react';
+import PortfolioLink from '@/components/PortfolioLink';
 
 /** Shown on every signed-in page while the visitor is using a temporary guest sandbox. */
 const GuestBanner = () => {
@@ -18,6 +19,8 @@ const GuestBanner = () => {
       <Link to="/settings" className="font-semibold underline underline-offset-2 hover:text-white/90">
         Create an account to keep it
       </Link>
+      <span aria-hidden="true" className="text-white/50">·</span>
+      <PortfolioLink className="text-white/85" testId="portfolio-link-banner" />
     </div>
   );
 };

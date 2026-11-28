@@ -19,7 +19,10 @@ services:
       retries: 20
 
   encore:
-    build: .
+    build:
+      context: .
+      args:
+        VITE_PORTFOLIO_URL: ${VITE_PORTFOLIO_URL:-}
     image: encore:local
     restart: unless-stopped
     depends_on:
