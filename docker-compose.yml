@@ -34,6 +34,10 @@ services:
       # Set to "false" only for plain-http local testing; keep "true" behind HTTPS.
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
       MAX_ACTIVE_GUESTS: ${MAX_ACTIVE_GUESTS:-200}
+      GUEST_PER_IP_PER_HOUR: ${GUEST_PER_IP_PER_HOUR:-10}
+      GUEST_SAMPLE_SIZE: ${GUEST_SAMPLE_SIZE:-40}
+      DEMO_USER_ID: ${DEMO_USER_ID:-}
+      TRUST_PROXY: ${TRUST_PROXY:-loopback, linklocal, uniquelocal}
     ports:
       - "127.0.0.1:${ENCORE_PORT:-18080}:3000"
 

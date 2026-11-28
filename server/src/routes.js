@@ -6,14 +6,14 @@ import {
 } from './auth.js';
 import { createLimiter, limit } from './ratelimit.js';
 
-const MAX_GUESTS = Number(process.env.MAX_ACTIVE_GUESTS ?? 200);
-const GUEST_SAMPLE_SIZE = Number(process.env.GUEST_SAMPLE_SIZE ?? 40);
+const MAX_GUESTS = Number(process.env.MAX_ACTIVE_GUESTS || 200);
+const GUEST_SAMPLE_SIZE = Number(process.env.GUEST_SAMPLE_SIZE || 40);
 const DEMO_USER_ID = process.env.DEMO_USER_ID || '1762aa83-675e-47af-9d56-eeb2b559e28e';
 
 const loginIpLimiter = createLimiter({ windowMs: 15 * 60_000, max: 30 });
 const loginEmailLimiter = createLimiter({ windowMs: 15 * 60_000, max: 10 });
 const signupLimiter = createLimiter({ windowMs: 60 * 60_000, max: 10 });
-const guestLimiter = createLimiter({ windowMs: 60 * 60_000, max: Number(process.env.GUEST_PER_IP_PER_HOUR ?? 10) });
+const guestLimiter = createLimiter({ windowMs: 60 * 60_000, max: Number(process.env.GUEST_PER_IP_PER_HOUR || 10) });
 const writeLimiter = createLimiter({ windowMs: 60 * 60_000, max: 300 });
 const artistLimiter = createLimiter({ windowMs: 60 * 60_000, max: 30 });
 

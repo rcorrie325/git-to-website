@@ -15,7 +15,7 @@ const app = express();
 app.disable('x-powered-by');
 // Only trust X-Forwarded-For from proxies on private/loopback networks
 // (Caddy on the Docker network). Override with TRUST_PROXY if needed.
-app.set('trust proxy', process.env.TRUST_PROXY ?? 'loopback, linklocal, uniquelocal');
+app.set('trust proxy', process.env.TRUST_PROXY || 'loopback, linklocal, uniquelocal');
 
 app.use((_req, res, next) => {
   res.set({
