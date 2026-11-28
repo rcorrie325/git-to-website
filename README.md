@@ -14,7 +14,7 @@
 
 ## 📋 Project Background
 
-Encore started as a **locally-hosted database web application** for a university databases course. It was later moved to Lovable (frontend hosting) with Supabase (hosted PostgreSQL, auth and Row Level Security), and is now **fully self-hosted**: a small Node.js API in front of its own PostgreSQL 16 database, packaged with Docker.
+Encore started as a **locally-hosted database web application** for a university databases course. It was later moved to Lovable (frontend hosting) with Supabase (hosted PostgreSQL, auth and Row Level Security), and has since been **moved off Lovable and Supabase**. It is now **fully self-hosted**: a small Node.js API in front of its own PostgreSQL 16 database, packaged with Docker and served at [encore.apps.ravicorrie.com](https://encore.apps.ravicorrie.com).
 
 The content, data and features are preserved through each move: the same schema (with Supabase's `auth.users` replaced by a local `users` table), the same artist catalogue and concert history, and the same user experience. The old Supabase migrations are kept for reference in [`docs/lovable-supabase/`](docs/lovable-supabase/).
 
@@ -77,13 +77,7 @@ Your personal dashboard shows:
 
 ## 🔐 Demo Access
 
-The quickest way in is **Get Started** on the landing page (or **Try it without an account** on the sign-in page): you get a private sandbox with ~40 sample concerts that nobody else can see. It is deleted automatically after 24 hours, and you can turn it into a real account from Settings at any time.
-
-You can also sign in to the shared demo account:
-
-| Email | Password |
-|-------|----------|
-| `test1@gmail.com` | `test@1234` |
+Click **Get Started** on [encore.apps.ravicorrie.com](https://encore.apps.ravicorrie.com) (or **Try it without an account** on the sign-in page): you get a private guest sandbox with ~40 sample concerts that nobody else can see. No signup is needed. The sandbox is deleted automatically after 24 hours, and you can turn it into a real account from Settings at any time.
 
 ---
 
