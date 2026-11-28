@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Music, Users, Globe, Star, LogOut, Settings, Compass, ListMusic, Trash2 } from 'lucide-react';
@@ -25,7 +25,7 @@ interface CommunityConcert {
 }
 
 const Dashboard = () => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [stats, setStats] = useState<ConcertStats>({ totalConcerts: 0, uniqueArtists: 0, countries: 0, avgRating: 0 });
   const [myRecentConcerts, setMyRecentConcerts] = useState<CommunityConcert[]>([]);
@@ -82,10 +82,7 @@ const Dashboard = () => {
   };
 
   const fetchStats = async () => {
-    const { data } = await supabase
-      .from('user_artist_tracking')
-      .select('artist_id, country, rating')
-      .eq('user_id', user!.id);
+    const data = await api.get<{ artist_id: string; country: string; rating: number | null }[]>('/concerts/mine').catch((): { artist_id: string; country: string; rating: number | null }[] | null => null);
 
     if (data) {
       const uniqueArtists = new Set(data.map((d) => d.artist_id)).size;
@@ -103,12 +100,7 @@ const Dashboard = () => {
   };
 
   const fetchMyRecentConcerts = async () => {
-    const { data } = await supabase
-      .from('user_artist_tracking')
-      .select('id, venue, city, country, concert_date, rating, artist:artists(name, image_url), profile:profiles!user_artist_tracking_user_id_profiles_fkey(nickname, first_name)')
-      .eq('user_id', user!.id)
-      .order('concert_date', { ascending: false })
-      .limit(5);
+    const data = await api.get<CommunityConcert[]>('/concerts/mine?limit=5').catch((): CommunityConcert[] | null => null);
 
     if (data) {
       setMyRecentConcerts(data as unknown as CommunityConcert[]);
@@ -116,12 +108,7 @@ const Dashboard = () => {
   };
 
   const fetchCommunityConcerts = async () => {
-    const { data } = await supabase
-      .from('user_artist_tracking')
-      .select('id, venue, city, country, concert_date, rating, artist:artists(name, image_url), profile:profiles!user_artist_tracking_user_id_profiles_fkey(nickname, first_name)')
-      .neq('user_id', user!.id)
-      .order('concert_date', { ascending: false })
-      .limit(10);
+    const data = await api.get<CommunityConcert[]>('/concerts/community?exclude_self=1&limit=10').catch((): CommunityConcert[] | null => null);
 
     if (data) {
       setCommunityConcerts(data as unknown as CommunityConcert[]);
@@ -130,7 +117,7 @@ const Dashboard = () => {
   };
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
+    await signOut();
     navigate('/');
   };
 
@@ -157,7 +144,7 @@ const Dashboard = () => {
             <h1 className="text-3xl md:text-4xl font-bold text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.3)]">
               Welcome back!
             </h1>
-            <p className="text-white/70 mt-1">{user?.email}</p>
+            <p className="text-white/70 mt-1">{user?.is_guest ? 'Guest session' : user?.email}</p>
           </div>
           <div className="flex gap-3">
             <Button variant="outline" size="icon" onClick={() => navigate('/settings')} className="bg-white/10 border-white/30 text-white hover:bg-white/20">

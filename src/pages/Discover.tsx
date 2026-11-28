@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -16,7 +16,7 @@ interface CommunityConcert {
   rating: number | null;
   notes: string | null;
   artist: { name: string; image_url: string | null };
-  profile: { first_name: string | null } | null;
+  profile: { first_name: string | null; nickname: string | null } | null;
 }
 
 const Discover = () => {
@@ -67,28 +67,11 @@ const Discover = () => {
 
   const fetchConcerts = async () => {
     setLoading(true);
-    const { data } = await supabase
-      .from('user_artist_tracking')
-      .select(
-        'id, venue, city, country, concert_date, rating, notes, user_id, artist:artists(name, image_url)'
-      )
-      .order('concert_date', { ascending: false })
-      .limit(500);
+    // The API attaches each author's first name / nickname (never their email).
+    const data = await api.get<CommunityConcert[]>('/concerts/community?limit=500').catch((): CommunityConcert[] | null => null);
 
     if (data) {
-      // Fetch profiles for all unique user_ids
-      const userIds = [...new Set(data.map((c) => c.user_id))];
-      const { data: profiles } = await supabase
-        .from('profiles')
-        .select('user_id, first_name')
-        .in('user_id', userIds);
-
-      const profileMap = new Map(profiles?.map((p) => [p.user_id, p]) || []);
-
-      const concertsWithProfiles = data.map((c) => ({
-        ...c,
-        profile: profileMap.get(c.user_id) || null,
-      })) as unknown as CommunityConcert[];
+      const concertsWithProfiles = data;
 
       setConcerts(concertsWithProfiles);
       setFiltered(concertsWithProfiles);
@@ -228,9 +211,9 @@ const Discover = () => {
                           day: 'numeric',
                         })}
                       </p>
-                      {concert.profile?.first_name && (
+                      {(concert.profile?.nickname || concert.profile?.first_name) && (
                         <span className="text-white/40 text-xs">
-                          • Logged by {concert.profile.first_name}
+                          • Logged by {concert.profile.nickname || concert.profile.first_name}
                         </span>
                       )}
                     </div>

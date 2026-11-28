@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -65,11 +65,7 @@ const MyArtists = () => {
   };
 
   const fetchConcerts = async () => {
-    const { data } = await supabase
-      .from('user_artist_tracking')
-      .select('id, venue, city, country, concert_date, rating, notes, artist:artists(name, image_url)')
-      .eq('user_id', user!.id)
-      .order('concert_date', { ascending: false });
+    const data = await api.get<Concert[]>('/concerts/mine').catch((): Concert[] | null => null);
     if (data) {
       setConcerts(data as unknown as Concert[]);
       setFiltered(data as unknown as Concert[]);

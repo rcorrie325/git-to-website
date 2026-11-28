@@ -1,6 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Loader2 } from 'lucide-react';
+import GuestBanner from '@/components/GuestBanner';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -21,7 +22,12 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
     return <Navigate to="/auth" replace />;
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      <GuestBanner />
+      {children}
+    </>
+  );
 };
 
 export default ProtectedRoute;

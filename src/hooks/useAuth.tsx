@@ -1,97 +1,75 @@
-import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
-import { User, Session } from '@supabase/supabase-js';
-import { supabase } from '@/integrations/supabase/client';
+import { useState, useEffect, createContext, useContext, ReactNode, useCallback } from 'react';
+import { api, AppUser } from '@/lib/api';
 
 interface AuthContextType {
-  user: User | null;
-  session: Session | null;
+  user: AppUser | null;
   loading: boolean;
   signUp: (email: string, password: string, firstName?: string, lastName?: string) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
+  startGuest: () => Promise<{ error: Error | null }>;
+  convertGuest: (email: string, password: string, firstName?: string, lastName?: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
-  updatePassword: (newPassword: string) => Promise<{ error: Error | null }>;
-  resetPasswordForEmail: (email: string) => Promise<{ error: Error | null }>;
+  updatePassword: (currentPassword: string, newPassword: string) => Promise<{ error: Error | null }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const toError = (e: unknown) => (e instanceof Error ? e : new Error(String(e)));
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
+  const [user, setUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Set up auth state listener FIRST
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        setLoading(false);
-      }
-    );
-
-    // THEN check for existing session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
+    api
+      .get<{ user: AppUser | null }>('/auth/session')
+      .then(({ user }) => setUser(user))
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
   }, []);
 
-  const signUp = async (email: string, password: string, firstName?: string, lastName?: string) => {
-    const redirectUrl = `${window.location.origin}/`;
-    
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: redirectUrl,
-        data: {
-          first_name: firstName,
-          last_name: lastName,
-        },
-      },
-    });
-    return { error };
-  };
+  const withUser = useCallback(async (fn: () => Promise<{ user: AppUser }>) => {
+    try {
+      const { user } = await fn();
+      setUser(user);
+      return { error: null };
+    } catch (e) {
+      return { error: toError(e) };
+    }
+  }, []);
 
-  const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-    return { error };
-  };
+  const signUp = (email: string, password: string, firstName?: string, lastName?: string) =>
+    withUser(() => api.post('/auth/signup', { email, password, first_name: firstName, last_name: lastName }));
+
+  const signIn = (email: string, password: string) => withUser(() => api.post('/auth/login', { email, password }));
+
+  const startGuest = () => withUser(() => api.post('/guest'));
+
+  const convertGuest = (email: string, password: string, firstName?: string, lastName?: string) =>
+    withUser(() => api.post('/guest/convert', { email, password, first_name: firstName, last_name: lastName }));
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    await api.post('/auth/logout').catch(() => {});
+    setUser(null);
   };
 
-  const updatePassword = async (newPassword: string) => {
-    const { error } = await supabase.auth.updateUser({
-      password: newPassword,
-    });
-    return { error };
-  };
-
-  const resetPasswordForEmail = async (email: string) => {
-    const redirectUrl = `${window.location.origin}/reset-password`;
-    
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: redirectUrl,
-    });
-    return { error };
+  const updatePassword = async (currentPassword: string, newPassword: string) => {
+    try {
+      await api.post('/auth/password', { current_password: currentPassword, new_password: newPassword });
+      return { error: null };
+    } catch (e) {
+      return { error: toError(e) };
+    }
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, signUp, signIn, signOut, updatePassword, resetPasswordForEmail }}>
+    <AuthContext.Provider value={{ user, loading, signUp, signIn, startGuest, convertGuest, signOut, updatePassword }}>
       {children}
     </AuthContext.Provider>
   );
 };
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {

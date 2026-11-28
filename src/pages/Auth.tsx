@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, ArrowLeft, Music, Star, BarChart3, Mail, Lock, User } from 'lucide-react';
+import { Loader2, ArrowLeft, Music, Star, BarChart3, Mail, Lock, User, Sparkles } from 'lucide-react';
 import { z } from 'zod';
 
 const emailSchema = z.string().email('Please enter a valid email address');
@@ -20,9 +20,10 @@ const Auth = () => {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [loading, setLoading] = useState(false);
+  const [guestLoading, setGuestLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
 
-  const { signIn, signUp, resetPasswordForEmail, user } = useAuth();
+  const { signIn, signUp, startGuest, user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -51,32 +52,26 @@ const Auth = () => {
     return Object.keys(newErrors).length === 0;
   };
 
+  const handleTryAsGuest = async () => {
+    setGuestLoading(true);
+    const { error } = await startGuest();
+    setGuestLoading(false);
+    if (error) {
+      toast({ title: 'Could not start a guest session', description: error.message, variant: 'destructive' });
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!validateForm(isForgotPassword)) {
+    if (isForgotPassword || !validateForm()) {
       return;
     }
     
     setLoading(true);
 
     try {
-      if (isForgotPassword) {
-        const { error } = await resetPasswordForEmail(email);
-        if (error) {
-          toast({
-            title: 'Reset failed',
-            description: error.message,
-            variant: 'destructive',
-          });
-        } else {
-          toast({
-            title: 'Check your email',
-            description: 'We sent you a password reset link.',
-          });
-          setIsForgotPassword(false);
-        }
-      } else if (isSignUp) {
+      if (isSignUp) {
         const { error } = await signUp(email, password, firstName, lastName);
         if (error) {
           if (error.message.includes('already registered')) {
@@ -192,13 +187,24 @@ const Auth = () => {
               </h2>
               <p className="text-white/70">
                 {isForgotPassword
-                  ? 'Enter your email to receive a reset link'
+                  ? 'Password reset by email is not available'
                   : isSignUp
                   ? 'Start tracking your concert experiences'
                   : 'Sign in to your Encore account'}
               </p>
             </div>
 
+            {isForgotPassword ? (
+              <div className="space-y-3 text-white/80 text-sm leading-relaxed" data-testid="reset-note">
+                <p>
+                  This self-hosted version of Encore doesn't send email, so passwords can't be reset by link.
+                </p>
+                <p>
+                  If you're signed in, you can change your password in <span className="font-semibold text-white">Settings</span>.
+                  Otherwise, contact the site owner to have it reset.
+                </p>
+              </div>
+            ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {isSignUp && !isForgotPassword && (
                 <div className="grid grid-cols-2 gap-4">
@@ -284,8 +290,6 @@ const Auth = () => {
               >
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
-                ) : isForgotPassword ? (
-                  'Send Reset Link'
                 ) : isSignUp ? (
                   'Create Account'
                 ) : (
@@ -293,6 +297,29 @@ const Auth = () => {
                 )}
               </Button>
             </form>
+            )}
+
+            {!isForgotPassword && (
+              <div className="mt-6">
+                <div className="flex items-center gap-3 text-white/40 text-xs uppercase tracking-wider">
+                  <div className="h-px flex-1 bg-white/20" />
+                  or
+                  <div className="h-px flex-1 bg-white/20" />
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleTryAsGuest}
+                  disabled={guestLoading}
+                  className="w-full mt-4 bg-white/10 border-white/30 text-white hover:bg-white/20 py-6"
+                >
+                  {guestLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : (<><Sparkles className="h-4 w-4 mr-2" />Try it without an account</>)}
+                </Button>
+                <p className="text-xs text-white/50 text-center mt-2">
+                  Get a private sandbox with sample concerts. It's deleted after 24 hours.
+                </p>
+              </div>
+            )}
 
             <div className="mt-6 text-center space-y-2">
               {!isForgotPassword && !isSignUp && (

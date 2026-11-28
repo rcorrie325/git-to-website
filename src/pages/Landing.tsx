@@ -1,9 +1,30 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
-import { Music, Star, BarChart3, MapPin, Calendar, Users } from 'lucide-react';
+import { Music, Star, BarChart3, MapPin, Calendar, Users, Loader2 } from 'lucide-react';
 
 const Landing = () => {
   const navigate = useNavigate();
+  const { user, startGuest } = useAuth();
+  const { toast } = useToast();
+  const [starting, setStarting] = useState(false);
+
+  // "Get Started" drops visitors straight into a private guest sandbox with
+  // sample data (or their dashboard if they're already signed in).
+  const handleGetStarted = async () => {
+    if (user) return navigate('/dashboard');
+    setStarting(true);
+    const { error } = await startGuest();
+    setStarting(false);
+    if (error) {
+      toast({ title: 'Could not start a guest session', description: error.message, variant: 'destructive' });
+      navigate('/auth?mode=signup');
+    } else {
+      navigate('/dashboard');
+    }
+  };
 
   const features = [
     {
@@ -73,13 +94,17 @@ const Landing = () => {
               Login
             </Button>
             <Button
-              onClick={() => navigate('/auth?mode=signup')}
+              onClick={handleGetStarted}
+              disabled={starting}
               variant="outline"
               className="px-8 py-6 text-base font-semibold uppercase tracking-wider bg-transparent text-white border-2 border-white hover:bg-white/10 rounded-lg hover:-translate-y-0.5 transition-all min-w-[150px]"
             >
-              Get Started
+              {starting ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Get Started'}
             </Button>
           </div>
+          <p className="mt-4 text-sm text-white/60">
+            No sign-up needed: "Get Started" opens a private demo with sample concerts.
+          </p>
         </div>
       </section>
 

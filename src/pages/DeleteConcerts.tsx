@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/lib/api";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -50,11 +50,13 @@ const DeleteConcerts = () => {
   const fetchConcerts = async () => {
     if (!user) return;
 
-    const { data, error } = await supabase
-      .from("user_artist_tracking")
-      .select("id, venue, city, country, concert_date, rating, artist:artists(name, image_url)")
-      .eq("user_id", user.id)
-      .order("concert_date", { ascending: false });
+    let data: Concert[] | null = null;
+    let error: Error | null = null;
+    try {
+      data = await api.get<Concert[]>("/concerts/mine");
+    } catch (e) {
+      error = e as Error;
+    }
 
     if (error) {
       console.error("Error fetching concerts:", error);
@@ -76,11 +78,12 @@ const DeleteConcerts = () => {
   const handleDelete = async (concertId: string) => {
     setDeletingId(concertId);
     
-    const { error } = await supabase
-      .from("user_artist_tracking")
-      .delete()
-      .eq("id", concertId)
-      .eq("user_id", user?.id);
+    let error: Error | null = null;
+    try {
+      await api.del(`/concerts/${concertId}`);
+    } catch (e) {
+      error = e as Error;
+    }
 
     if (error) {
       console.error("Error deleting concert:", error);

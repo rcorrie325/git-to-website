@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/lib/api';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,13 +40,12 @@ const Tracker = () => {
 
   const fetchRecentConcerts = async () => {
     if (!user) return;
-    const { data } = await supabase
-      .from('user_artist_tracking')
-      .select('id, venue, concert_date, rating, artist:artists(name)')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(5);
-    if (data) setRecentConcerts(data as RecentConcert[]);
+    try {
+      const data = await api.get<RecentConcert[]>('/concerts/mine?order=created_at&limit=5');
+      setRecentConcerts(data);
+    } catch {
+      /* keep previous list */
+    }
   };
 
   useEffect(() => {
@@ -63,20 +62,11 @@ const Tracker = () => {
 
   const searchArtists = async () => {
     setSearching(true);
-    const { data: artistsData } = await supabase.from('artists').select('*').ilike('name', `%${searchQuery}%`).limit(10);
-    
-    if (artistsData && artistsData.length > 0) {
-      // Fetch genres for all found artists
-      const artistIds = artistsData.map(a => a.id);
-      const { data: genresData } = await supabase.from('artist_genres').select('artist_id, genre').in('artist_id', artistIds);
-      
-      // Map genres to artists
-      const artistsWithGenres = artistsData.map(artist => ({
-        ...artist,
-        genres: genresData?.filter(g => g.artist_id === artist.id).map(g => g.genre) || []
-      }));
+    try {
+      // The API returns each artist with its genres already attached.
+      const artistsWithGenres = await api.get<Artist[]>(`/artists?search=${encodeURIComponent(searchQuery)}`);
       setArtists(artistsWithGenres);
-    } else {
+    } catch {
       setArtists([]);
     }
     setSearching(false);
@@ -85,9 +75,12 @@ const Tracker = () => {
   const handleAddNewArtist = async () => {
     if (!newArtistName.trim()) return;
     setLoading(true);
-    const { data, error } = await supabase.from('artists').insert({ name: newArtistName, country: newArtistCountry || null, created_by: user!.id }).select().single();
-    if (error) { toast({ title: 'Error', description: error.message, variant: 'destructive' }); }
-    else { setSelectedArtist(data); setShowAddNew(false); toast({ title: 'Artist added!' }); }
+    try {
+      const data = await api.post<Artist>('/artists', { name: newArtistName, country: newArtistCountry || null });
+      setSelectedArtist(data); setShowAddNew(false); toast({ title: 'Artist added!' });
+    } catch (error) {
+      toast({ title: 'Error', description: (error as Error).message, variant: 'destructive' });
+    }
     setLoading(false);
   };
 
@@ -96,7 +89,12 @@ const Tracker = () => {
       toast({ title: 'Missing fields', description: 'Please fill in all required fields', variant: 'destructive' }); return;
     }
     setLoading(true);
-    const { error } = await supabase.from('user_artist_tracking').insert({ user_id: user!.id, artist_id: selectedArtist.id, venue, city, country, concert_date: concertDate, rating, notes: notes || null });
+    let error: Error | null = null;
+    try {
+      await api.post('/concerts', { artist_id: selectedArtist.id, venue, city, country, concert_date: concertDate, rating, notes: notes || null });
+    } catch (e) {
+      error = e as Error;
+    }
     if (error) { toast({ title: 'Error', description: error.message, variant: 'destructive' }); }
     else {
       toast({ title: 'Concert logged!', description: `${selectedArtist.name} at ${venue}` });
