@@ -1,0 +1,17 @@
+{
+  "name": "encore-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Encore API + static SPA server (Express + pg)",
+  "scripts": {
+    "start": "node src/index.js",
+    "migrate": "node src/migrate.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^5.1.0",
+    "pg": "^8.13.1"
+  }
+}
